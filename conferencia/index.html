@@ -333,7 +333,7 @@ function fluxo(){
   const l=T[lang], r=SIM.normal;
   $('#flow').innerHTML=l.stages.map(([a,b],i)=>{const s=i<passo?r.estados[i]:i===passo?'rodando':'espera';
     return `<button class="node ${s}" data-n="${i}" aria-pressed="${i===etapa}"><u>${{ok:'✓',falha:'✕',manteve:'↺',rodando:'●',espera:i+1}[s]}</u><b>${a}</b><span>${b}</span><em>${l.st[s]}</em></button>`}).join('');
-  $('#msg').textContent=passo>=5?r.mensagem:'…';
+  $('#msg').textContent=passo>=5?(lang==='en'?r.mensagem.replace(/^(\d+) pessoas conferidas, (\d+) divergências\. Veja /,'$1 people checked, $2 mismatches. See '):r.mensagem):'…';
 }
 function etlDraw(){fluxo();painelEtapa()}
 /* ---- com e sem protecao ---- */
@@ -413,6 +413,7 @@ $('#person').addEventListener('click',e=>{const b=e.target.closest('[data-o]');i
 function draw(){
   const l=T[lang];
   document.documentElement.lang=lang==='pt'?'pt-BR':'en';
+  document.title=lang==='pt'?'Conferência de três fontes · Guilherme Augusto Justino':'Three-source reconciliation · Guilherme Augusto Justino';
   $$('[data-t]').forEach(e=>e.textContent=l[e.dataset.t]);
   $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   $('.back').href='../?lang='+lang+'#projetos';
