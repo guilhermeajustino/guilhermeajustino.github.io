@@ -139,7 +139,20 @@ svg.spark{height:80px;margin:0}
 .ladder li.skip{opacity:.45}
 @keyframes entra{from{transform:translateX(-10px)}}
 .etl .verdict{margin-top:14px;font:19px Georgia,serif;color:var(--ink)}
-@media(max-width:620px){.cols{grid-template-columns:minmax(0,1fr)}.cal span{padding:2px 1px}}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ph h3 small{display:inline;margin:0 0 0 6px;font:13px "Segoe UI",Arial,sans-serif}
+.money{border-radius:99px;padding:5px 14px;font-weight:600}.money.mais{background:var(--soft);color:var(--teal)}.money.menos{background:var(--badsoft);color:var(--bad)}
+.story3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;margin:14px 0 8px}
+.story3>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.story3 small{margin:0 0 4px}.etl .story3 p{color:var(--ink)}
+.etl .conta{font-variant-numeric:tabular-nums;margin-bottom:6px}
+.cal span.culpa{background:var(--badsoft);border:2px solid var(--bad)}.cal span.culpa b{color:var(--bad)}
+.etl .leg2{font-size:12px;margin-top:8px}
+.person h4{font:19px Georgia,serif;font-weight:400;margin:24px 0 8px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}.opts button{font-size:13px}
+.ladder em{font-style:normal;color:var(--mute);margin-left:6px}.ladder li.hit em{color:var(--teal);font-weight:700}
+.etl .licao{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--soft);color:var(--ink);max-width:none}.etl .licao.ruim{background:var(--badsoft)}
+.person table tr.dif td{background:var(--badsoft);color:var(--bad);font-weight:600}
+@media(max-width:620px){.story3{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.cal span{padding:2px 1px}}
 </style>
 </head>
 <body>
@@ -183,8 +196,24 @@ pra:'Tipos e matrículas ficam iguais, batidas repetidas contam uma vez e crach�
 our:'O resultado tem uma linha por pessoa. Cada círculo é uma; em âmbar, quem não fecha.',pick:'Passe o mouse ou toque em um círculo para ver quem é.',okp:'sem divergência',noerr:'Ninguém foi apontado.',byCause:'Divergências por causa',
 chk:'Se qualquer regra falhar, o pipeline para sem publicar número errado.',checks:['Pessoa da folha sem nenhum ponto','Aprovação de quem não está na folha','Batida negativa ou acima de 16 h','Horas de folha negativas','Pessoa repetida no resultado','Pessoa perdida no caminho'],
 rep:'O resultado é a lista do que diverge, ordenada pelo valor em jogo.',over:'Pago a mais',under:'Pago a menos',person:'Pessoa',cause:'Causa provável',impact:'Impacto',top:'Maiores valores',kept:'Nada foi publicado. O relatório anterior continua como estava.',show:'Ver o trecho de código',
-whoH:'Por que essa pessoa foi apontada?',whoP:'Escolha um tipo de erro. As regras são testadas na ordem, e a primeira que bate explica o caso.',
-week:'Seg Ter Qua Qui Sex Sáb Dom',legend:'Borda âmbar: feriado. Borda verde: sábado trabalhado. Tracejado: dia útil sem ponto. Vermelho: aprovado diferente do ponto.',appr:'apr.',
+whoH:'Por que essa pessoa foi apontada?',
+whoP:'Escolha um tipo de erro. Você vê o que aconteceu, o que isso significa e como o pipeline descobriu.',
+and:' e ',reg:'matrícula',what:'O que aconteceu',means:'O que significa',todo:'O que fazer',perhour:'por hora',month:'O mês no ponto',compare:'As três fontes',
+legend:'Em vermelho: os dias que explicam o caso.',noday:'Nenhum dia explica a diferença: ela só existe na folha.',
+items:{NORMAL:'Horas normais',EXTRA:'Horas extras',PLANTAO:'Plantão de sábado',FERIADO:'Feriado'},due:'Pelo ponto',paid:'Pago',diff:'Diferença',
+how:'Como o pipeline chegou a isso',sql:'Ver em SQL',swap:'E se “ajuste manual” viesse primeiro?',yes:'Sim',no:'Não',notasked:'não precisou perguntar',
+ask:{HORA_EXTRA_EM_DOBRO:'A mesma linha aparece duas vezes na folha?',APROVACAO_SEM_PONTO:'Há hora aprovada em dia sem ponto?',GESTOR_APROVOU_MENOS:'O gestor aprovou menos do que o ponto marca?',PLANTAO_NAO_PAGO:'Trabalhou sábado e não há plantão na folha?',FERIADO_NAO_PAGO:'Trabalhou no feriado e não há feriado na folha?',FALTA_NAO_DESCONTADA:'Faltou e recebeu pelos dias de falta?',AJUSTE_MANUAL:'Mesmo assim, o pago difere do aprovado?'},
+also:'O pago também difere do aprovado. Por isso “ajuste manual” é a última pergunta: antes dele vêm as explicações específicas.',
+same:c=>`Aqui o resultado continua “${c}”. Teste com outra pessoa.`,wrong:(n,c,v)=>`Com essa ordem, o caso de ${n} seria classificado como “${v}” em vez de “${c}”, e ninguém saberia a causa real.`,
+story:{
+HORA_EXTRA_EM_DOBRO:x=>[`${x.nome} fez ${x.extra} h extras, e a folha lançou essas horas duas vezes.`,'O mesmo pagamento entrou repetido, por digitação ou importação em dobro.','Estornar a linha repetida.'],
+APROVACAO_SEM_PONTO:x=>[`O gestor aprovou ${x.d.ap} h no dia ${x.quando}, mas ${x.nome} não bateu ponto. As horas foram pagas.`,'Ou a falta foi aprovada por engano, ou houve trabalho sem registro.','Confirmar com o gestor antes de descontar.'],
+GESTOR_APROVOU_MENOS:x=>[`No dia ${x.quando}, o ponto marca ${x.d.pt} h e o gestor aprovou ${x.d.ap} h. A folha seguiu o gestor.`,'Horas trabalhadas ficaram sem pagamento, o que é um risco trabalhista.','Revisar a aprovação e pagar a diferença.'],
+PLANTAO_NAO_PAGO:x=>[`${x.nome} trabalhou ${x.d.pt} h no sábado, dia ${x.quando}, com aprovação, mas a folha não traz o plantão.`,'O plantão foi autorizado e não chegou à folha.','Incluir o plantão no próximo pagamento.'],
+FERIADO_NAO_PAGO:x=>[`${x.nome} trabalhou ${x.d.pt} h no feriado do dia ${x.quando}, com aprovação, mas a folha não traz o feriado.`,'O trabalho no feriado foi autorizado e não foi pago.','Pagar as horas do feriado.'],
+FALTA_NAO_DESCONTADA:x=>[`${x.nome} faltou no dia ${x.quando} e mesmo assim recebeu as ${x.delta} h.`,'A falta não chegou à folha.','Descontar, ou registrar a justificativa se a falta for abonada.'],
+AJUSTE_MANUAL:x=>[`Ponto e gestor concordam em ${x.ap} h, mas a folha pagou ${x.pg} h.`,'Provavelmente alguém alterou a folha depois da aprovação, sem registrar o motivo.','Pedir a justificativa e, sem ela, acertar a diferença.']},
+week:'Seg Ter Qua Qui Sex Sáb Dom',appr:'apr.',
 tri:['Ponto','Aprovado','Pago'],pay:'Linhas da folha',item:'Rubrica',hours:'Horas',missing:'ausente',
 causes:{HORA_EXTRA_EM_DOBRO:'Hora extra em dobro',APROVACAO_SEM_PONTO:'Aprovação sem ponto',GESTOR_APROVOU_MENOS:'Gestor aprovou menos',PLANTAO_NAO_PAGO:'Plantão não pago',FERIADO_NAO_PAGO:'Feriado não pago',FALTA_NAO_DESCONTADA:'Falta não descontada',AJUSTE_MANUAL:'Ajuste manual'},
 more:'pago a mais',less:'pago a menos',fix:'sem valor a acertar, só o registro',
@@ -202,8 +231,24 @@ pra:'Types and IDs are unified, repeated punches count once and unregistered bad
 our:'The result has one row per person. Each circle is one; amber means it does not add up.',pick:'Hover or tap a circle to see who it is.',okp:'no mismatch',noerr:'Nobody was flagged.',byCause:'Mismatches by cause',
 chk:'If any rule fails, the pipeline stops without publishing a wrong number.',checks:['Person on payroll with no punches','Approval for someone not on payroll','Negative punch or above 16 h','Negative payroll hours','Person repeated in the result','Person lost along the way'],
 rep:'The output is the list of mismatches, ordered by money at stake.',over:'Overpaid',under:'Underpaid',person:'Person',cause:'Likely cause',impact:'Impact',top:'Largest amounts',kept:'Nothing was published. The previous report stays as it was.',show:'Show the code',
-whoH:'Why was this person flagged?',whoP:'Pick a type of error. Rules are tested in order, and the first match explains the case.',
-week:'Mon Tue Wed Thu Fri Sat Sun',legend:'Amber border: holiday. Green border: worked Saturday. Dashed: weekday with no punch. Red: approval differs from the clock.',appr:'appr.',
+whoH:'Why was this person flagged?',
+whoP:'Pick a type of error. See what happened, what it means and how the pipeline found it.',
+and:' and ',reg:'employee',what:'What happened',means:'What it means',todo:'What to do',perhour:'per hour',month:'The month on the clock',compare:'The three sources',
+legend:'In red: the days that explain the case.',noday:'No day explains the gap: it only exists in payroll.',
+items:{NORMAL:'Regular hours',EXTRA:'Overtime',PLANTAO:'Saturday shift',FERIADO:'Holiday'},due:'Per clock',paid:'Paid',diff:'Gap',
+how:'How the pipeline got there',sql:'Show SQL',swap:'What if “manual adjustment” came first?',yes:'Yes',no:'No',notasked:'no need to ask',
+ask:{HORA_EXTRA_EM_DOBRO:'Is the same line listed twice on payroll?',APROVACAO_SEM_PONTO:'Are there approved hours on a day with no punch?',GESTOR_APROVOU_MENOS:'Did the manager approve less than the clock shows?',PLANTAO_NAO_PAGO:'Worked a Saturday with no shift on payroll?',FERIADO_NAO_PAGO:'Worked a holiday with no holiday pay?',FALTA_NAO_DESCONTADA:'Was absent and still paid for those days?',AJUSTE_MANUAL:'Even so, does paid differ from approved?'},
+also:'Paid also differs from approved. That is why “manual adjustment” is the last question: specific explanations come first.',
+same:c=>`The result stays “${c}” here. Try another person.`,wrong:(n,c,v)=>`In that order, ${n}’s case would be labelled “${v}” instead of “${c}”, and nobody would know the real cause.`,
+story:{
+HORA_EXTRA_EM_DOBRO:x=>[`${x.nome} worked ${x.extra} h of overtime, and payroll listed those hours twice.`,'The same payment went in twice, by typing or a double import.','Reverse the repeated line.'],
+APROVACAO_SEM_PONTO:x=>[`The manager approved ${x.d.ap} h on day ${x.quando}, but ${x.nome} never punched in. The hours were paid.`,'Either an absence was approved by mistake or work went unrecorded.','Check with the manager before deducting.'],
+GESTOR_APROVOU_MENOS:x=>[`On day ${x.quando} the clock shows ${x.d.pt} h and the manager approved ${x.d.ap} h. Payroll followed the manager.`,'Worked hours went unpaid, a labour law risk.','Review the approval and pay the gap.'],
+PLANTAO_NAO_PAGO:x=>[`${x.nome} worked ${x.d.pt} h on Saturday the ${x.quando}, approved, but payroll has no shift pay.`,'The shift was authorised and never reached payroll.','Add it to the next payment.'],
+FERIADO_NAO_PAGO:x=>[`${x.nome} worked ${x.d.pt} h on the holiday on day ${x.quando}, approved, but payroll has no holiday pay.`,'Holiday work was authorised and not paid.','Pay the holiday hours.'],
+FALTA_NAO_DESCONTADA:x=>[`${x.nome} was absent on day ${x.quando} and was still paid the ${x.delta} h.`,'The absence never reached payroll.','Deduct it, or record the reason if it is excused.'],
+AJUSTE_MANUAL:x=>[`Clock and manager agree on ${x.ap} h, but payroll paid ${x.pg} h.`,'Someone probably changed payroll after approval without recording why.','Ask for the reason and, without one, settle the gap.']},
+week:'Mon Tue Wed Thu Fri Sat Sun',appr:'appr.',
 tri:['Clock','Approved','Paid'],pay:'Payroll lines',item:'Pay item',hours:'Hours',missing:'missing',
 causes:{HORA_EXTRA_EM_DOBRO:'Overtime paid twice',APROVACAO_SEM_PONTO:'Approval with no punch',GESTOR_APROVOU_MENOS:'Manager approved less',PLANTAO_NAO_PAGO:'Saturday shift not paid',FERIADO_NAO_PAGO:'Holiday not paid',FALTA_NAO_DESCONTADA:'Absence not deducted',AJUSTE_MANUAL:'Manual adjustment'},
 more:'overpaid',less:'underpaid',fix:'no money to settle, only the record',
@@ -270,23 +315,47 @@ function rodar(){
   };
   if(!quieto)timer=setTimeout(avanca,1100);
 }
-function quem(){
-  const l=T[lang], p=SIM.pessoas[pessoa];
-  $('#who').innerHTML=SIM.pessoas.map((x,i)=>`<button data-p="${i}" aria-pressed="${i===pessoa}">${l.causes[x.causa]}</button>`).join('');
-  // 1/11/2026 cai num domingo: seis casas vazias antes, semana comecando na segunda
-  let cal=l.week.split(' ').map(d=>`<span class="h">${d}</span>`).join('')+'<span class="h"></span>'.repeat(6);
-  cal+=p.dias.map(([pt,ap],i)=>{const d=i+1, sem=(6+i)%7, fer=SIM.feriados.includes(d), cls=[];
-    if(pt)cls.push('work'); if(sem===5&&pt)cls.push('extra'); if(fer)cls.push('hol'); if(pt!==ap)cls.push('dif'); if(!pt&&sem<5&&!fer)cls.push('miss');
-    return `<span class="${cls.join(' ')}">${d}<b>${pt?pt+' h':ap?'0 h':''}</b>${pt!==ap?`${l.appr} ${ap}`:''}</span>`}).join('');
-  const mx=Math.max(p.ponto,p.aprovado,p.pago), vistos=new Set();
-  const linhas=p.folha.map(([r,h])=>{const k=r+h, rep=vistos.has(k);vistos.add(k);return `<tr class="${rep?'dup':''}"><td>${r}</td><td>${n(h)} h</td></tr>`});
-  if(p.causa==='PLANTAO_NAO_PAGO'||p.causa==='FERIADO_NAO_PAGO')linhas.push(`<tr class="none"><td>${p.causa.split('_')[0]}</td><td>${l.missing}</td></tr>`);
-  const escada=SIM.regras.map((r,i)=>`<li class="${i===p.bate?'hit':i>p.bate?'skip':''}" style="animation-delay:${i*.1}s"><u>${i===p.bate?'✓':i<p.bate?'✕':'–'}</u><b>${l.causes[r.causa]}</b><code>${esc(r.sql)}</code></li>`).join('');
-  $('#person').innerHTML=`<h3>${p.nome} · ${p.matricula}</h3><div class="cols"><div><div class="cal">${cal}</div><p style="font-size:11.5px;margin-top:8px">${l.legend}</p></div>
-    <div><div class="tri">${[p.ponto,p.aprovado,p.pago].map((v,i)=>`<div class="${i===2?'paid':''}"><span>${l.tri[i]}</span>${barra(v/mx*100)}<span>${n(v)} h</span></div>`).join('')}</div>
-    <small>${l.pay}</small><table>${th([l.item,l.hours])}${linhas.join('')}</table></div></div>
-    <ol class="ladder">${escada}</ol><p class="verdict">${l.causes[p.causa]} · ${p.impacto?brl(Math.abs(p.impacto))+' '+(p.impacto>0?l.more:l.less):l.fix}</p>`;
+/* ---- por que essa pessoa foi apontada, em linguagem simples ---- */
+let verSql=false, ajustePrimeiro=false;
+const RUBRICAS=['NORMAL','EXTRA','PLANTAO','FERIADO'];
+function analisar(p){
+  const dias=p.dias.map(([pt,ap],i)=>({d:i+1,pt,ap,sem:(6+i)%7,fer:SIM.feriados.includes(i+1)}));  // 1/11/2026 e domingo
+  const devido={NORMAL:0,EXTRA:0,PLANTAO:0,FERIADO:0}, pago={NORMAL:0,EXTRA:0,PLANTAO:0,FERIADO:0};
+  dias.forEach(x=>{if(!x.pt)return; if(x.fer)devido.FERIADO+=x.pt; else if(x.sem===5)devido.PLANTAO+=x.pt; else{devido.NORMAL+=Math.min(x.pt,8);devido.EXTRA+=Math.max(x.pt-8,0)}});
+  p.folha.forEach(([r,h])=>pago[r]+=h);
+  const filtro={HORA_EXTRA_EM_DOBRO:x=>x.pt>8&&x.sem<5&&!x.fer, APROVACAO_SEM_PONTO:x=>!x.pt&&x.ap>0, GESTOR_APROVOU_MENOS:x=>x.pt>x.ap,
+    PLANTAO_NAO_PAGO:x=>x.sem===5&&x.pt>0, FERIADO_NAO_PAGO:x=>x.fer&&x.pt>0, FALTA_NAO_DESCONTADA:x=>x.sem<5&&!x.fer&&!x.pt&&!x.ap, AJUSTE_MANUAL:()=>false}[p.causa];
+  const culpados=dias.filter(filtro), delta=p.pago-p.ponto;
+  return {dias,devido,pago,culpados,delta,hora:p.impacto/delta};
 }
+function quem(){
+  const l=T[lang], p=SIM.pessoas[pessoa], a=analisar(p), nome=p.nome.split(' ')[0], h=v=>n(v)+' h';
+  const marcados=new Set(a.culpados.map(x=>x.d));
+  const ctx={nome,quando:a.culpados.map(x=>x.d).join(l.and),d:a.culpados[0],extra:a.devido.EXTRA,delta:Math.abs(a.delta),ap:p.aprovado,pg:p.pago};
+  const [fato,significa,fazer]=l.story[p.causa](ctx);
+  $('#who').innerHTML=SIM.pessoas.map((x,i)=>`<button data-p="${i}" aria-pressed="${i===pessoa}">${l.causes[x.causa]}</button>`).join('');
+  let cal=l.week.split(' ').map(d=>`<span class="h">${d}</span>`).join('')+'<span class="h"></span>'.repeat(6);
+  cal+=a.dias.map(x=>`<span class="${x.pt?'work':''} ${marcados.has(x.d)?'culpa':''}">${x.d}<b>${x.pt?x.pt+' h':marcados.has(x.d)?'0 h':''}</b>${marcados.has(x.d)&&x.pt!==x.ap?`${l.appr} ${x.ap}`:''}</span>`).join('');
+  const linhas=RUBRICAS.filter(r=>a.devido[r]||a.pago[r]).map(r=>{const d=a.pago[r]-a.devido[r];return `<tr class="${d?'dif':''}"><td>${l.items[r]}</td><td>${h(a.devido[r])}</td><td>${h(a.pago[r])}</td><td>${d?(d>0?'+':'−')+h(Math.abs(d)):'✓'}</td></tr>`}).join('');
+  const mx=Math.max(p.ponto,p.aprovado,p.pago);
+  // ordem das regras: a real, ou com "ajuste manual" na frente
+  const difere=Math.abs(p.pago-p.aprovado)>0.25, ult=SIM.regras.length-1;
+  const ordem=SIM.regras.map((r,i)=>({...r,i}));
+  if(ajustePrimeiro)ordem.unshift(ordem.pop());
+  const bate=ordem.findIndex(r=>r.i===ult?difere:r.i===p.bate);
+  const escada=ordem.map((r,k)=>`<li class="${k===bate?'hit':k>bate?'skip':''}" style="animation-delay:${k*.07}s"><u>${k===bate?'✓':k<bate?'✕':'–'}</u><span><b>${l.ask[r.causa]}</b> <em>${k===bate?l.yes:k<bate?l.no:l.notasked}</em></span>${verSql?`<code>${esc(r.sql)}</code>`:''}</li>`).join('');
+  const veredito=ordem[bate].causa;
+  const licao=ajustePrimeiro?(veredito===p.causa?l.same(l.causes[p.causa]):l.wrong(nome,l.causes[p.causa],l.causes[veredito])):(p.bate<ult&&difere?l.also:'');
+  $('#person').innerHTML=`<div class="ph"><h3>${p.nome} <small>${l.reg} ${p.matricula}</small></h3><span class="money ${p.impacto>0?'mais':'menos'}">${brl(Math.abs(p.impacto))} ${p.impacto>0?l.more:l.less}</span></div>
+    <div class="story3"><div><small>${l.what}</small><p>${fato}</p></div><div><small>${l.means}</small><p>${significa}</p></div><div><small>${l.todo}</small><p>${fazer}</p></div></div>
+    <p class="conta">${h(Math.abs(a.delta))} × ${brl(a.hora)} ${l.perhour} = <b>${brl(Math.abs(p.impacto))}</b></p>
+    <div class="cols"><div><small>${l.month}</small><div class="cal">${cal}</div><p class="leg2">${marcados.size?l.legend:l.noday}</p></div>
+    <div><small>${l.compare}</small><div class="tri">${[p.ponto,p.aprovado,p.pago].map((v,i)=>`<div class="${i===2?'paid':''}"><span>${l.tri[i]}</span>${barra(v/mx*100)}<span>${h(v)}</span></div>`).join('')}</div>
+    <small>${l.pay}</small><div class="scroll"><table>${th([l.item,l.due,l.paid,l.diff])}${linhas}</table></div></div></div>
+    <h4>${l.how}</h4><div class="opts"><button data-o="sql" aria-pressed="${verSql}">${l.sql}</button><button data-o="ordem" aria-pressed="${ajustePrimeiro}">${l.swap}</button></div>
+    <ol class="ladder">${escada}</ol>${licao?`<p class="licao ${ajustePrimeiro&&veredito!==p.causa?'ruim':''}">${licao}</p>`:''}`;
+}
+$('#person').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;if(b.dataset.o==='sql')verSql=!verSql;else ajustePrimeiro=!ajustePrimeiro;quem()});
 function draw(){
   const l=T[lang];
   document.documentElement.lang=lang==='pt'?'pt-BR':'en';
