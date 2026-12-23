@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310231d'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h11' stroke='%23f2efe6' stroke-width='3'/%3E%3Ccircle cx='24' cy='23' r='3' fill='%23e0a955'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://guilhermeajustino.github.io/">
+<meta property="og:title" content="Guilherme Augusto Justino · Dados e BI">
+<meta property="og:description" content="Pipelines em Python e SQL, modelagem dimensional e BI, com demonstrações interativas.">
+<meta property="og:image" content="https://guilhermeajustino.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <title>Guilherme Augusto Justino · Projetos de dados e BI</title>
 <meta name="description" content="Projetos demonstrativos de dados e BI / Data and BI demo projects.">
 <script>
@@ -66,6 +75,18 @@ section.wrap{padding-top:72px}
 .card b{font:21px Georgia,serif;font-weight:400}
 .card span{color:var(--mute)}
 .card em{font-style:normal;color:var(--teal);margin-top:auto;padding-top:6px}
+.card small{color:var(--amber);font-size:12px}
+.card.case svg{height:112px}
+.card svg .ln{fill:none;stroke:var(--teal);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.card svg .area{fill:var(--card);opacity:.7}.card svg .st{stroke:var(--teal);stroke-width:3}
+.card svg .draw{stroke-dasharray:240}.card:hover svg .draw{animation:draw 1s}
+.card svg .pulse{transform-box:fill-box;transform-origin:center}.card:hover svg .pulse{animation:beat .6s infinite alternate}
+.card:hover svg rect:nth-of-type(odd){transform:none}
+@keyframes draw{from{stroke-dashoffset:240}}@keyframes beat{to{transform:scale(1.35)}}
+.also{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:18px 22px;background:var(--card)}
+.also b{display:block;font:19px Georgia,serif}.also span{color:var(--mute)}
+.also a{border:1px solid var(--teal);border-radius:99px;padding:9px 18px;text-decoration:none}
+@media(max-width:600px){nav b{flex-basis:100%;padding-top:10px}.tools{margin-left:auto}}
 .intro{display:flex;justify-content:space-between;gap:16px 40px;flex-wrap:wrap;align-items:end;margin-bottom:22px}
 .intro p{color:var(--mute);max-width:64ch;margin-top:8px}
 .tag{font-size:12px;color:var(--amber);border:1px solid currentColor;border-radius:99px;padding:3px 10px;white-space:nowrap}
@@ -125,7 +146,8 @@ footer a:hover{border-color:var(--amber)}
 <div id="progress"></div><div id="tip" role="status"></div>
 <nav><div class="wrap">
   <b>Guilherme Augusto Justino</b>
-  <span class="links"><a href="#projetos" data-t="nProj"></a><a href="#painel" data-t="nDash"></a><a href="#fechamento" data-t="nRec"></a><a href="#financeiro" data-t="nFin"></a></span>
+  <span class="links"><a href="#projetos" data-t="nProj"></a><a href="#painel" data-t="nDash"></a></span>
+  <a href="https://github.com/guilhermeajustino" target="_blank" rel="noopener">GitHub</a>
   <a href="https://www.linkedin.com/in/guilhermejustinosilva" target="_blank" rel="noopener">LinkedIn</a>
   <div class="tools"><button data-lang="pt">PT</button><button data-lang="en">EN</button><button id="theme"></button></div>
 </div></nav>
@@ -139,7 +161,7 @@ footer a:hover{border-color:var(--amber)}
   <div class="game">
     <table><thead><tr><th data-t="gName"></th><th data-t="gClock"></th><th data-t="gAppr"></th><th data-t="gPaid"></th></tr></thead><tbody id="gbody"></tbody></table>
     <div class="msg" id="gmsg" aria-live="polite"></div>
-    <div class="acts"><button class="btn" id="again" data-t="again"></button><a class="btn main" href="#fechamento" data-t="seeAll"></a></div>
+    <div class="acts"><button class="btn" id="again" data-t="again"></button><a class="btn main" data-case="conferencia/" href="conferencia/" data-t="seeAll"></a></div>
   </div>
 </div></header>
 
@@ -147,11 +169,10 @@ footer a:hover{border-color:var(--amber)}
 <section id="projetos" class="wrap rv">
   <h2 data-t="projH"></h2>
   <div class="cards">
-    <a class="card" href="#painel"><svg viewBox="0 0 200 96" aria-hidden="true"><rect class="a" x="22" y="48" width="22" height="32"/><rect class="a" x="56" y="36" width="22" height="44"/><rect class="a" x="90" y="52" width="22" height="28"/><rect class="a" x="124" y="24" width="22" height="56"/><rect class="b" x="158" y="14" width="22" height="66"/></svg><b data-t="c1"></b><span data-t="c1d"></span><em data-t="explore"></em></a>
-    <a class="card" href="#fechamento"><svg viewBox="0 0 200 96" aria-hidden="true"><rect class="c" x="20" y="16" width="160" height="16" rx="4"/><rect class="c" x="20" y="40" width="160" height="16" rx="4"/><rect class="c" x="20" y="64" width="160" height="16" rx="4"/><circle class="a" cx="34" cy="24" r="4"/><circle class="b" cx="34" cy="48" r="4"/><circle class="a" cx="34" cy="72" r="4"/><path class="b" d="M148 43h24v10h-24z"/></svg><b data-t="c2"></b><span data-t="c2d"></span><em data-t="explore"></em></a>
-    <a class="card" href="#financeiro"><svg viewBox="0 0 200 96" aria-hidden="true"><rect class="a" x="24" y="34" width="12" height="46"/><rect class="b" x="38" y="48" width="12" height="32"/><rect class="a" x="70" y="28" width="12" height="52"/><rect class="b" x="84" y="42" width="12" height="38"/><rect class="a" x="116" y="20" width="12" height="60"/><rect class="b" x="130" y="46" width="12" height="34"/><rect class="a" x="162" y="14" width="12" height="66"/><rect class="b" x="176" y="38" width="12" height="42"/></svg><b data-t="c3"></b><span data-t="c3d"></span><em data-t="explore"></em></a>
+    <a class="card case" data-case="conferencia/" href="conferencia/"><svg viewBox="0 0 200 96" aria-hidden="true"><path class="ln" d="M38 24C70 24 70 48 100 48M38 48H100M38 72C70 72 70 48 100 48H160"/><circle class="a" cx="32" cy="24" r="8"/><circle class="a" cx="32" cy="48" r="8"/><circle class="a" cx="32" cy="72" r="8"/><circle class="c st" cx="104" cy="48" r="14"/><circle class="b pulse" cx="166" cy="48" r="11"/></svg><b data-t="p1"></b><span data-t="p1d"></span><small data-t="p1t"></small><em data-t="open"></em></a>
+    <a class="card case" data-case="indicadores/" href="indicadores/"><svg viewBox="0 0 200 96" aria-hidden="true"><path class="area" d="M18 72L44 58L68 64L94 40L120 48L146 30L178 22V82H18Z"/><path class="ln draw" d="M18 72L44 58L68 64L94 40L120 48L146 30L178 22"/><circle class="b pulse" cx="178" cy="22" r="7"/></svg><b data-t="p2"></b><span data-t="p2d"></span><small data-t="p2t"></small><em data-t="open"></em></a>
+    <a class="card case" data-case="vendas/" href="vendas/"><svg viewBox="0 0 200 96" aria-hidden="true"><path class="ln" d="M100 48L42 24M100 48L158 24M100 48V80"/><rect class="b" x="78" y="32" width="44" height="32" rx="6"/><rect class="a" x="20" y="14" width="44" height="20" rx="5"/><rect class="a" x="136" y="14" width="44" height="20" rx="5"/><rect class="a" x="78" y="70" width="44" height="18" rx="5"/></svg><b data-t="p3"></b><span data-t="p3d"></span><small data-t="p3t"></small><em data-t="open"></em></a>
   </div>
-  <p style="margin-top:18px"><a href="indicadores/" data-t="liveLink"></a><br><a href="vendas/" data-t="scdLink"></a></p>
 </section>
 
 <section id="painel" class="wrap rv">
@@ -170,21 +191,9 @@ footer a:hover{border-color:var(--amber)}
   </div>
 </section>
 
-<section id="fechamento" class="wrap rv">
-  <div class="intro"><div><h2 data-t="rH"></h2><p data-t="rP"></p></div><span class="tag" data-t="demo"></span></div>
-  <div class="kpis" id="fk"></div>
-  <div class="chips" id="chips"></div>
-  <div class="box scroll"><table id="rec"></table></div>
-  <p style="margin-top:14px"><a href="conferencia/" data-t="caseLink"></a></p>
-</section>
 
-<section id="financeiro" class="wrap rv">
-  <div class="intro"><div><h2 data-t="xH"></h2><p><span data-t="xP"></span> <a id="dl" download data-t="dl"></a></p></div><span class="tag" data-t="demo"></span></div>
-  <div class="kpis" id="xk"></div>
-  <div class="grid">
-    <div class="box"><h3 data-t="inOut"></h3><div class="bars" id="xb"></div></div>
-    <div class="box scroll"><h3 data-t="accum"></h3><table id="xt"></table></div>
-  </div>
+<section class="wrap rv">
+  <div class="also"><div><b data-t="xH"></b><span data-t="alsoP"></span></div><a id="dl" download data-t="dl"></a></div>
 </section>
 
 </main>
@@ -211,11 +220,11 @@ rank:g=>`Meta por advogado (${g} contratos)`,rankN:'Contratos por advogado',none
 rH:'Fechamento de horas conferido',rP:'Três fontes que deveriam dizer a mesma coisa. O resultado é a lista do que diverge, a causa provável e o valor em jogo.',
 r1:'Pessoas conferidas',r1d:'novembro/2026',r2:'Com divergência',r2d:n=>`${n} fecharam sem erro`,r3:'Pago a mais',r3d:'a recuperar ou compensar',r4:'Pago a menos',r4d:'risco trabalhista',
 all:'Todas',over:'Pago a mais',under:'Pago a menos',fix:'Só registro',cause:'Causa provável',impact:'Impacto',more:'a mais',less:'a menos',fixp:'só ajustar registro',
-xH:'Controle financeiro de pequena empresa',xP:'Planilha Excel com contas a pagar e receber, fluxo de caixa, relatório e rotinas. Os valores seguem as fórmulas do arquivo.',dl:'Baixar a planilha',file:'exemplo-controle-financeiro.xlsx',
+xH:'Também: controle financeiro em Excel',xP:'Planilha Excel com contas a pagar e receber, fluxo de caixa, relatório e rotinas. Os valores seguem as fórmulas do arquivo.',dl:'Baixar a planilha',file:'exemplo-controle-financeiro.xlsx',
 x:['Saldo em caixa','Entradas no mês','Saídas no mês','A receber atrasado','A pagar atrasado'],until:'até 30/11/2026',nov:'novembro/2026',inOut:'Entradas (verde) e saídas (âmbar)',accum:'Saldo acumulado',month:'Mês',bal:'Saldo do mês',acc:'Acumulado',inL:'Entradas',outL:'Saídas',
 howH:'Como construo',steps:[['Pergunta','Primeiro defino qual decisão o número precisa apoiar.'],['Modelo','Organizo as fontes e as regras de cálculo.'],['Conferência','Cruzo os totais com a origem antes de mostrar.'],['Uso','Deixo filtros e legendas claros para quem vai decidir.']],
 foot:'dados de exemplo fictícios',toTop:'Voltar ao topo',
-months:'Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov'.split(' '),loc:'pt-BR',themeD:'Escuro',themeL:'Claro'},
+months:'Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov'.split(' '),loc:'pt-BR',projH:'Três projetos para explorar',p1:'Conferência de três fontes',p1d:'Ponto, aprovação e folha cruzados. Veja por que cada pessoa foi apontada.',p1t:'Python · SQL · camadas · qualidade de dados',p2:'Indicadores que se atualizam',p2d:'Dólar, Selic e IPCA coletados todo dia no Banco Central. Teste o que acontece quando a API falha.',p2t:'API · carga incremental · GitHub Actions',p3:'Vendas com histórico',p3d:'Um cliente muda de cidade. Arraste a data e veja o que acontece com o passado.',p3t:'Modelo estrela · SCD tipo 2 · SQL',open:'Abrir o projeto →',alsoP:'Planilha Excel com contas, fluxo de caixa e relatório do mês.',themeD:'Escuro',themeL:'Claro'},
 en:{caseLink:'How this works under the hood →',liveLink:'Live job: Central Bank of Brazil indicators, updated daily →',scdLink:'What happens when a customer moves to another city →',nProj:'Projects',nDash:'Dashboard',nRec:'Reconciliation',nFin:'Finance',kicker:'Data and BI projects',h1:'Three sources, one error. Can you spot it?',
 lead:'The time clock, the manager and payroll should agree. Click the person who does not add up. My job is to make errors like this show up on their own. I work mainly with Qlik, Python, SQL and BigQuery.',
 gName:'Person',gClock:'Clock',gAppr:'Approved',gPaid:'Paid',again:'New round',seeAll:'See the full reconciliation',
@@ -229,11 +238,11 @@ rank:g=>`Target per lawyer (${g} contracts)`,rankN:'Contracts per lawyer',none:'
 rH:'Reconciled monthly hours',rP:'Three sources that should agree. The output is the list of mismatches, the likely cause and the money at stake.',
 r1:'People checked',r1d:'November 2026',r2:'With mismatches',r2d:n=>`${n} closed with no error`,r3:'Overpaid',r3d:'to recover or offset',r4:'Underpaid',r4d:'labour law risk',
 all:'All',over:'Overpaid',under:'Underpaid',fix:'Record only',cause:'Likely cause',impact:'Impact',more:'over',less:'under',fixp:'fix the record only',
-xH:'Small business financial control',xP:'An Excel workbook with payables, receivables, cash flow, report and routines. Figures follow the workbook formulas.',dl:'Download the spreadsheet',file:'sample-financial-control.xlsx',
+xH:'Also: financial control in Excel',xP:'An Excel workbook with payables, receivables, cash flow, report and routines. Figures follow the workbook formulas.',dl:'Download the spreadsheet',file:'sample-financial-control.xlsx',
 x:['Cash balance','Money in this month','Money out this month','Overdue receivables','Overdue payables'],until:'as of 30 Nov 2026',nov:'November 2026',inOut:'Money in (green) and out (amber)',accum:'Running balance',month:'Month',bal:'Monthly result',acc:'Balance',inL:'In',outL:'Out',
 howH:'How I build',steps:[['Question','First I define which decision the number has to support.'],['Model','I organise the sources and calculation rules.'],['Check','I reconcile totals with the source before showing them.'],['Use','I keep filters and labels clear for whoever decides.']],
 foot:'all sample data is fictitious',toTop:'Back to top',
-months:'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov'.split(' '),loc:'en-US',themeD:'Dark',themeL:'Light'}};
+months:'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov'.split(' '),loc:'en-US',projH:'Three projects to explore',p1:'Three-source reconciliation',p1d:'Time clock, approvals and payroll compared. See why each person was flagged.',p1t:'Python · SQL · data layers · data quality',p2:'Self-updating indicators',p2d:'Exchange rate, policy rate and inflation pulled daily from Brazil\'s Central Bank. Test what happens when the API fails.',p2t:'API · incremental load · GitHub Actions',p3:'Sales with history',p3d:'A customer moves to another city. Drag the date and watch what happens to the past.',p3t:'Star schema · SCD type 2 · SQL',open:'Open project →',alsoP:'An Excel workbook with bills, cash flow and the monthly report.',themeD:'Dark',themeL:'Light'}};
 const TYPES_EN={'Aposentadoria por idade':'Old-age retirement','Aposentadoria especial':'Special retirement','BPC/LOAS':'BPC/LOAS assistance','Incapacidade temporária':'Temporary disability','Pensão por morte':'Survivor pension','Revisão de benefício':'Benefit review'};
 const CAUSE_EN={'Hora extra paga duas vezes':'Overtime paid twice','Plantão registrado e não pago':'On-call shift logged but not paid','Gestor aprovou menos que o ponto':'Manager approved less than clocked','Falta não descontada':'Absence not deducted','Feriado trabalhado fora do pagamento':'Worked holiday missing from pay','Aprovação sem marcação no ponto':'Approval with no clock record','Arredondamento manual na planilha':'Manual rounding in spreadsheet'};
 
@@ -242,7 +251,7 @@ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 let lang=new URLSearchParams(location.search).get('lang')||store('lang')||(navigator.language.startsWith('pt')?'pt':'en');
 if(!T[lang])lang='pt';
-let L=T[lang], filter='all';
+let L=T[lang];
 const brl=v=>v.toLocaleString(L.loc,{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const type=n=>lang==='en'?TYPES_EN[n]:n;
@@ -310,28 +319,6 @@ function dash(anim){
 ['#fm','#fa','#ft'].forEach(s=>$(s).addEventListener('change',()=>dash(true)));
 $('#bars').addEventListener('click',e=>{const b=e.target.closest('.bar');if(!b)return;$('#fm').value=$('#fm').value===b.dataset.m?'':b.dataset.m;dash(true)});
 
-/* conferencia */
-function recon(){
-  const F=D.fech;
-  $('#fk').innerHTML=kpi(L.r1,F.total,'int',L.r1d)+kpi(L.r2,F.div.length,'int',L.r2d(F.total-F.div.length))+kpi(L.r3,F.mais,'brl',L.r3d,'down')+kpi(L.r4,F.menos,'brl',L.r4d,'down');
-  $('#chips').innerHTML=['all','over','under','fix'].map(k=>`<button data-k="${k}" aria-pressed="${k===filter}">${L[k]}</button>`).join('');
-  const rows=F.div.filter(f=>filter==='all'||(filter==='over'&&f.impacto>0)||(filter==='under'&&f.impacto<0)||(filter==='fix'&&!f.impacto));
-  $('#rec').innerHTML=`<tr><th>${L.gName}</th><th class="n">${L.gClock}</th><th class="n">${L.gAppr}</th><th class="n">${L.gPaid}</th><th>${L.cause}</th><th class="n">${L.impact}</th></tr>`
-    +rows.map(f=>`<tr><td>${f.nome}</td><td class="n">${f.ponto} h</td><td class="n">${f.aprov} h</td><td class="n">${f.pago} h</td><td>${lang==='en'?CAUSE_EN[f.causa]:f.causa}</td><td class="n">${f.impacto?`<span class="pill">${f.impacto>0?L.more:L.less} ${brl(Math.abs(f.impacto))}</span>`:`<span class="pill ok">${L.fixp}</span>`}</td></tr>`).join('');
-}
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filter=b.dataset.k;recon()}});
-
-/* financeiro */
-function fin(){
-  const I=Object.values(D.fin.ind), X=D.fin.fluxo;
-  $('#xk').innerHTML=L.x.map((n,i)=>kpi(n,I[i],'brl',i>2?L.until:L.nov,i>2&&I[i]?'down':'')).join('');
-  const mx=Math.max(...X.flatMap(r=>[r[1],r[2]]));
-  const el=$('#xb'); if(!el.children.length)el.innerHTML=X.map(()=>'<div class="bar" tabindex="0"><div class="pair"><i></i><i></i></div><small></small></div>').join('');
-  X.forEach((r,i)=>{const b=el.children[i];b.dataset.tip=`${L.months[i]} 2026\n${L.inL}: ${brl(r[1])}\n${L.outL}: ${brl(r[2])}`;b.setAttribute('aria-label',b.dataset.tip);b.children[0].children[0].style.height=r[1]/mx*100+'%';b.children[0].children[1].style.height=r[2]/mx*100+'%';b.children[1].textContent=L.months[i]});
-  $('#xt').innerHTML=`<tr><th>${L.month}</th><th class="n">${L.bal}</th><th class="n">${L.acc}</th></tr>`+X.map((r,i)=>[r,i]).slice(-6).map(([r,i])=>`<tr><td>${L.months[i]}</td><td class="n ${r[3]<0?'down':''}">${brl(r[3])}</td><td class="n">${brl(r[4])}</td></tr>`).join('');
-  $('#dl').href=L.file;
-}
-
 /* dica nas barras */
 const tip=$('#tip');
 const show=e=>{const b=e.target.closest&&e.target.closest('[data-tip]');if(!b){tip.style.opacity=0;return}const r=b.getBoundingClientRect();tip.textContent=b.dataset.tip;tip.style.left=Math.max(90,Math.min(innerWidth-90,r.left+r.width/2))+'px';tip.style.top=Math.max(90,r.top+30)+'px';tip.style.opacity=1};
@@ -345,7 +332,8 @@ function apply(){
   $$('[data-t]').forEach(e=>e.textContent=L[e.dataset.t]);
   $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   opts($('#fm'),L.months.map((m,i)=>[i+1,m+' 2026']),L.allP);opts($('#fa'),D.adv.map(a=>[a,a]),L.allA);opts($('#ft'),D.tipos.map(a=>[a,type(a)]),L.allT);
-  themeLabel();drawGame();dash();recon();fin();
+  themeLabel();drawGame();dash();$('#dl').href=L.file;
+  $$('a[data-case]').forEach(a=>a.href=a.dataset.case+'?lang='+lang);
 }
 $$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;store('lang',lang);
   const u=new URL(location.href);u.searchParams.set('lang',lang);try{history.replaceState(null,'',u)}catch(e){}apply()}));

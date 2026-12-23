@@ -292,7 +292,7 @@ function draw(){
   document.documentElement.lang=lang==='pt'?'pt-BR':'en';
   $$('[data-t]').forEach(e=>e.textContent=l[e.dataset.t]);
   $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
-  $('.back').href='../?lang='+lang+'#fechamento';
+  $('.back').href='../?lang='+lang+'#projetos';
   $('#limits').innerHTML=l.limits.map(x=>`<li>${x}</li>`).join('');
   etlDraw();quem();
 }
