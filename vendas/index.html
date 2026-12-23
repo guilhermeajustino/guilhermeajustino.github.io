@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modelo de vendas com histórico · Guilherme Augusto Justino</title>
+<meta name="description" content="Modelo estrela com histórico de cadastro (SCD tipo 2) em SQL. Dados fictícios.">
+<script>
+(()=>{let t;try{t=localStorage.getItem('theme')}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})();
+</script>
+<style>
+:root{--paper:#f6f3ec;--card:#fffdf9;--ink:#16221e;--mute:#5a6a63;--line:#dedbd0;--teal:#0f6b57;--soft:#dcebe4;--amber:#b9791f}
+:root[data-theme=dark]{--paper:#0f1614;--card:#162320;--ink:#ecf0ea;--mute:#9bafa7;--line:#283a35;--teal:#4cc3a0;--soft:#1f3a33;--amber:#e0a955}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.6 "Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 24px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.12;margin:40px 0 14px}
+h2{font-size:26px;margin:52px 0 8px}
+p,li{color:var(--mute);max-width:62ch}
+a{color:var(--teal)}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:99px;min-height:36px;padding:0 14px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+nav{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+nav a{margin-right:auto;text-decoration:none}
+.cta{display:inline-block;margin-top:20px;border:1px solid var(--teal);border-radius:99px;padding:9px 18px;text-decoration:none}
+ul{margin:10px 0 0 18px}
+footer{margin:64px 0 32px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;gap:20px;flex-wrap:wrap}
+footer span{margin-right:auto}
+/* ETL por dentro */
+.etl{--bad:#a63d2a;--badsoft:#f6dbd4}
+:root[data-theme=dark] .etl{--bad:#f08d78;--badsoft:#3d231e}
+.etl h3{font:21px Georgia,serif;font-weight:400;margin-bottom:6px}
+.etl code{font:12.5px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.etl small{display:block;font-size:12px;color:var(--mute);margin:16px 0 6px}
+.etl table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.etl th,.etl td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);font-size:13px}
+.etl th{color:var(--mute);font-weight:600}
+.etl pre{font:12px/1.7 ui-monospace,Consolas,monospace;background:var(--soft);border-radius:8px;padding:10px 12px;overflow-x:auto}
+.etl p.bad{color:var(--bad);margin-top:10px}
+.cases{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.act{display:flex;gap:10px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0 14px}
+.act .run{border-color:var(--teal);color:var(--teal)}
+#note{color:var(--ink)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.flow .node{position:relative;border-radius:14px;padding:12px 6px;text-align:center;display:grid;gap:2px;justify-items:center;align-content:start;transition:border-color .3s,background .3s,transform .2s}
+.node:hover{transform:translateY(-3px)}
+.node u{text-decoration:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);margin-bottom:4px}
+.node b{font:17px Georgia,serif;font-weight:400}
+.node span{font-size:12px;color:var(--mute);line-height:1.35}
+.node em{font-style:normal;font-size:11px;color:var(--mute);margin-top:4px}
+.node[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.node.ok u{background:var(--teal);border-color:var(--teal);color:var(--paper)}
+.node.falha{border-color:var(--bad)}.node.falha u{background:var(--bad);border-color:var(--bad);color:var(--paper)}.node.falha em{color:var(--bad)}
+.node.pulou{opacity:.5}
+.node.manteve u,.node.rodando u{border-color:var(--amber);color:var(--amber)}
+.node.rodando u{animation:pulse .7s infinite alternate}
+@keyframes pulse{to{transform:scale(1.25)}}
+.node:not(:first-child)::before{content:"";position:absolute;left:-19px;top:28px;width:18px;height:2px;background:var(--line)}
+.node.ok:not(:first-child)::before{background:var(--teal)}
+.node.rodando:not(:first-child)::after{content:"";position:absolute;left:-22px;top:25px;width:8px;height:8px;border-radius:50%;background:var(--amber);animation:move .7s linear infinite}
+@keyframes move{to{transform:translateX(18px)}}
+#msg{margin-top:12px;white-space:pre-wrap;min-height:46px;overflow-wrap:anywhere}
+#det{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:4px;min-height:320px}
+#det details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+#det summary{cursor:pointer;color:var(--teal)}
+#det details pre{margin-top:10px}
+.reqs div{display:grid;grid-template-columns:60px 1fr auto;gap:6px 14px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center;margin-top:2px}
+.reqs span{font-size:12.5px;color:var(--mute)}
+.days{display:flex;flex-wrap:wrap;gap:5px}
+.days span{width:34px;height:34px;border-radius:7px;display:grid;place-items:center;font-size:12px;border:1px solid var(--line)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--mute)}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid var(--line);margin-right:5px}
+.etl .novo:is(span,i){background:var(--teal);border-color:var(--teal);color:var(--paper)}
+.etl .revisado:is(span,i){background:var(--amber);border-color:var(--amber);color:var(--paper)}
+.etl .tinha{background:var(--soft)}
+.etl .vazio{border-style:dashed;color:var(--mute)}
+.etl .pedido{background:var(--badsoft)}
+.etl tr.novo td{background:var(--soft);font-weight:600}
+.etl tr.revisado td{color:var(--amber);font-weight:600}
+.flip{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);gap:14px;align-items:center}
+.flip>i{font-style:normal;font-size:24px;color:var(--amber)}
+.gauge{display:grid;grid-template-columns:60px 1fr auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.gauge span{grid-column:2/-1;font-size:12px;color:var(--mute)}
+.gauge em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--teal)}
+.gauge .rail{height:8px;border-radius:8px;background:var(--soft);position:relative}
+.gauge .rail i{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--teal);transition:left .8s}
+.gauge.fail em{color:var(--bad)}.gauge.fail .rail i{background:var(--bad);animation:pulse .7s infinite alternate}.gauge.fail .rail{background:var(--badsoft)}
+.gauge.off{opacity:.5}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.files div{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;display:grid}
+.files div.mud{border:1px solid var(--teal);background:var(--soft)}
+.files span{font-size:12px;color:var(--mute)}
+svg.spark{height:80px;margin:0}
+.spark polyline{fill:none;stroke:var(--teal);stroke-width:2;vector-effect:non-scaling-stroke}
+.spark circle.novo{fill:var(--amber)}.spark circle.revisado{fill:var(--bad)}
+#sim{font-size:12px;margin-top:10px}
+@media(max-width:620px){.flow{grid-template-columns:minmax(0,1fr);gap:8px}.flow .node{grid-template-columns:34px auto 1fr;text-align:left;justify-items:start;align-items:center;gap:8px;padding:8px 12px}.node span{display:none}.node u{margin:0}.node em{justify-self:end;margin:0}.node::before,.node::after{display:none}
+.flip{grid-template-columns:minmax(0,1fr)}.flip>i{transform:rotate(90deg);justify-self:center}.reqs div{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.etl *,.etl *::after{animation:none!important;transition:none!important}}
+
+.move{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:16px}
+.move .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.move .row>small{margin:0;width:8.5rem}
+input[type=range]{flex:1;min-width:180px;accent-color:var(--amber)}
+#time{width:100%;height:130px;display:block;margin-top:8px;touch-action:pan-y;cursor:ew-resize;user-select:none}
+#time .old{fill:var(--teal)}#time .new{fill:var(--amber)}#time circle[data-i]{opacity:.8;cursor:pointer;transition:fill .4s,opacity .25s}
+#time circle.off{opacity:.07}#time circle.sel{stroke:var(--ink);stroke-width:3;opacity:1}
+#time .cur{stroke:var(--ink);stroke-width:1}#time .grip circle{fill:var(--amber)}#time .grip path{fill:var(--card)}
+#time text{fill:var(--mute);font-size:11px}#time .cut{stroke:var(--amber);stroke-width:2;stroke-dasharray:4 3}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.view{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.view.good{border-color:var(--teal)}.view.bad{border-color:var(--bad);border-style:dashed}
+.view div{display:grid;grid-template-columns:minmax(0,7.5rem) 1fr auto;gap:8px;align-items:center;font-size:13px;padding:5px 0;font-variant-numeric:tabular-nums}
+.view i{display:block;height:12px;border-radius:6px;background:var(--teal);transition:width .25s}
+.view.flash{animation:flash 1.1s}@keyframes flash{20%,60%{background:var(--badsoft);transform:scale(1.03)}}
+.move .row.play{margin:10px 0 0}#play{border-color:var(--teal);color:var(--teal)}#clock{color:var(--mute);font-variant-numeric:tabular-nums}
+#sale{min-height:92px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:4px;align-content:center;margin-top:6px}
+#sale .hint{color:var(--mute);text-align:center}
+.etl #vtab tr.hit td{background:var(--soft);font-weight:700}
+.spell{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.spell input{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 12px}
+#res.ok{color:var(--teal);font-weight:600}#res.no{color:var(--bad);font-weight:600}.view div.n i{background:var(--amber)}
+.etl .story{min-height:58px;margin-top:14px;color:var(--ink);font:19px/1.45 Georgia,serif;max-width:none}
+.funnel div{display:grid;grid-template-columns:minmax(0,11rem) 1fr 3.5rem;gap:10px;align-items:center;padding:4px 0;font-size:13px}
+.funnel i{display:block;height:12px;border-radius:6px;background:var(--teal);min-width:3px}.funnel .fora i{background:var(--amber)}
+.checks div{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.checks b{color:var(--teal)}.checks .fail,.checks .fail b{color:var(--bad)}.checks span{margin-left:auto}
+.files b{font:24px Georgia,serif;font-weight:400}
+.star{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-areas:". c ." "p f d";gap:28px 24px;margin:18px 0 12px}
+.star button{position:relative;border-radius:14px;padding:12px;display:grid;line-height:1.35}
+.star button b{font:17px Georgia,serif;font-weight:400}.star button span{font-size:12px;color:var(--mute)}
+.star button[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.star [data-t=dim_cliente]{grid-area:c}.star [data-t=fato_vendas]{grid-area:f;border-width:2px;border-color:var(--amber)}
+.star [data-t=dim_produto]{grid-area:p}.star [data-t=dim_data]{grid-area:d}
+.star [data-t=dim_cliente]::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:28px;background:var(--line)}
+.star [data-t=dim_produto]::after,.star [data-t=dim_data]::after{content:"";position:absolute;top:50%;width:24px;height:2px;background:var(--line)}
+.star [data-t=dim_produto]::after{left:100%}.star [data-t=dim_data]::after{right:100%}
+.scroll{overflow-x:auto}.scroll td,.scroll th{white-space:nowrap}
+@media(max-width:620px){.views{grid-template-columns:minmax(0,1fr)}.move .row>small{width:100%}.star{gap:28px 12px}.star [data-t=dim_produto]::after,.star [data-t=dim_data]::after{width:12px}.star button{padding:10px 4px;font-size:13px}.star button b{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="back" href="../" data-t="back"></a><button data-lang="pt">PT</button><button data-lang="en">EN</button></nav>
+<main class="etl">
+  <h1 data-t="h1"></h1>
+  <p data-t="lead"></p>
+  <a class="cta" href="https://github.com/guilhermeajustino/modelo-estrela-vendas" target="_blank" rel="noopener" data-t="code"></a>
+
+  <h2 data-t="moveH"></h2><p data-t="moveP"></p>
+  <div class="move">
+    <div class="row"><small data-t="qCli"></small><span id="cli" style="display:contents"></span></div>
+    <div class="row"><small data-t="qCity"></small><span id="city" style="display:contents"></span></div>
+    <div class="row"><small id="whenL"></small><input type="range" id="when" min="2" max="11" value="7" aria-labelledby="whenL"></div>
+    <div class="row play"><button id="play"></button><span id="clock" aria-live="off"></span></div>
+    <svg id="time" role="img"></svg>
+    <div id="sale" aria-live="polite"></div>
+    <div class="views" id="views"></div>
+    <p class="story" id="story" aria-live="polite"></p>
+    <small data-t="vers"></small><div class="scroll"><table id="vtab"></table></div>
+  </div>
+
+  <h2 data-t="pipeH"></h2><p data-t="pipeP"></p>
+  <div class="cases" id="cases"></div>
+  <div class="act"><p id="note"></p><button class="run" id="run" data-t="run"></button></div>
+  <div class="flow" id="flow"></div>
+  <pre id="msg" aria-live="polite"></pre>
+  <div id="det"></div>
+  <p id="sim" data-t="sim"></p>
+
+  <h2 data-t="starH"></h2><p data-t="starP"></p>
+  <div class="star" id="star"></div>
+  <div class="scroll"><table id="stab"></table></div>
+
+  <h2 data-t="testH"></h2>
+  <p data-t="testP"></p>
+  <ul id="limits"></ul>
+</main>
+<footer><span data-t="foot"></span><a href="https://www.linkedin.com/in/guilhermejustinosilva" target="_blank" rel="noopener">LinkedIn</a></footer>
+</div>
+<script>
+const SIM = {"casos":{"normal":{"estados":["ok","ok","ok","ok","ok"],"arquivos":[{"nome":"clientes.csv","linhas":252,"amostra":["cliente_id,nome,cidade,segmento,atualizado_em","143,Mercado Central 143, campinas,Educação,2026-04-05","114,Consultório Atlântico 114,CURITIBA,SAÚDE,2026-01-05"]},{"nome":"vendas.csv","linhas":1262,"amostra":["pedido,cliente_id,produto_id,data,quantidade,valor_unitario,status","5219,150,2,28/05/2026,1,\"189,00\",faturado","5410,106,1,31/01/2026,5,\"28,90\",faturado"]},{"nome":"produtos.csv","linhas":8,"amostra":["produto_id,nome,categoria","1,Papel A4,Escritório","2,Toner,Escritório"]}],"grafias":[["Belo Horizonte","Belo Horizonte",21],["Belo Horizonte","BELO HORIZONTE",18],["Belo Horizonte","BH",12],["São Paulo","são paulo ",17],["São Paulo","S. Paulo",16],["São Paulo","SAO PAULO",13],["São Paulo","São Paulo",8]],"vendas":[1262,25,33,1204],"dims":[252,60,72],"fato":[1204,617818.7,4],"cidades":[["Belo Horizonte",132032.1,143740.6],["Campinas",126792.7,139298.7],["Curitiba",134515.0,126073.3],["Não identificada",340.0,340.0],["Recife",100129.6,75355.7],["São Paulo",124009.3,133010.4]],"checagens":[0,0,0,0,0,0],"mensagem":"1204 vendas, 72 versões de cliente. Veja output/relatorio.md"},"reimporta":{"estados":["ok","ok","ok","ok","ok"],"arquivos":[{"nome":"clientes.csv","linhas":504,"amostra":["cliente_id,nome,cidade,segmento,atualizado_em","143,Mercado Central 143, campinas,Educação,2026-04-05","114,Consultório Atlântico 114,CURITIBA,SAÚDE,2026-01-05"]},{"nome":"vendas.csv","linhas":2524,"amostra":["pedido,cliente_id,produto_id,data,quantidade,valor_unitario,status","5219,150,2,28/05/2026,1,\"189,00\",faturado","5410,106,1,31/01/2026,5,\"28,90\",faturado"]},{"nome":"produtos.csv","linhas":8,"amostra":["produto_id,nome,categoria","1,Papel A4,Escritório","2,Toner,Escritório"]}],"grafias":[["Belo Horizonte","Belo Horizonte",42],["Belo Horizonte","BELO HORIZONTE",36],["Belo Horizonte","BH",24],["São Paulo","são paulo ",34],["São Paulo","S. Paulo",32],["São Paulo","SAO PAULO",26],["São Paulo","São Paulo",16]],"vendas":[2524,1287,33,1204],"dims":[504,60,72],"fato":[1204,617818.7,4],"cidades":[["Belo Horizonte",132032.1,143740.6],["Campinas",126792.7,139298.7],["Curitiba",134515.0,126073.3],["Não identificada",340.0,340.0],["Recife",100129.6,75355.7],["São Paulo",124009.3,133010.4]],"checagens":[0,0,0,0,0,0],"mensagem":"1204 vendas, 72 versões de cliente. Veja output/relatorio.md"},"desconhecido":{"estados":["ok","ok","ok","ok","ok"],"arquivos":[{"nome":"clientes.csv","linhas":252,"amostra":["cliente_id,nome,cidade,segmento,atualizado_em","143,Mercado Central 143, campinas,Educação,2026-04-05","114,Consultório Atlântico 114,CURITIBA,SAÚDE,2026-01-05"]},{"nome":"vendas.csv","linhas":1282,"amostra":["pedido,cliente_id,produto_id,data,quantidade,valor_unitario,status","5219,150,2,28/05/2026,1,\"189,00\",faturado","5410,106,1,31/01/2026,5,\"28,90\",faturado"]},{"nome":"produtos.csv","linhas":8,"amostra":["produto_id,nome,categoria","1,Papel A4,Escritório","2,Toner,Escritório"]}],"grafias":[["Belo Horizonte","Belo Horizonte",21],["Belo Horizonte","BELO HORIZONTE",18],["Belo Horizonte","BH",12],["São Paulo","são paulo ",17],["São Paulo","S. Paulo",16],["São Paulo","SAO PAULO",13],["São Paulo","São Paulo",8]],"vendas":[1282,25,33,1224],"dims":[252,60,72],"fato":[1224,633378.7,24],"cidades":[["Belo Horizonte",132032.1,143740.6],["Campinas",126792.7,139298.7],["Curitiba",134515.0,126073.3],["Não identificada",15900.0,15900.0],["Recife",100129.6,75355.7],["São Paulo",124009.3,133010.4]],"checagens":[0,0,0,0,0,0],"mensagem":"1224 vendas, 72 versões de cliente. Veja output/relatorio.md"},"cidade":{"estados":["ok","ok","ok","ok","falha"],"arquivos":[{"nome":"clientes.csv","linhas":253,"amostra":["cliente_id,nome,cidade,segmento,atualizado_em","143,Mercado Central 143, campinas,Educação,2026-04-05","114,Consultório Atlântico 114,CURITIBA,SAÚDE,2026-01-05"]},{"nome":"vendas.csv","linhas":1262,"amostra":["pedido,cliente_id,produto_id,data,quantidade,valor_unitario,status","5219,150,2,28/05/2026,1,\"189,00\",faturado","5410,106,1,31/01/2026,5,\"28,90\",faturado"]},{"nome":"produtos.csv","linhas":8,"amostra":["produto_id,nome,categoria","1,Papel A4,Escritório","2,Toner,Escritório"]}],"grafias":[[null,"Curitba",1],["Belo Horizonte","Belo Horizonte",21],["Belo Horizonte","BELO HORIZONTE",18],["Belo Horizonte","BH",12],["São Paulo","são paulo ",17],["São Paulo","S. Paulo",16],["São Paulo","SAO PAULO",13],["São Paulo","São Paulo",8]],"vendas":[1262,25,33,1204],"dims":[253,60,74],"fato":[1204,617818.7,4],"cidades":[["Belo Horizonte",132032.1,143740.6],["Campinas",126792.7,139298.7],["Curitiba",130752.6,126073.3],["Não identificada",340.0,340.0],["Recife",100129.6,75355.7],["São Paulo",124009.3,133010.4],[null,3762.4,0.0]],"checagens":[1,0,0,0,0,0],"mensagem":"checagens reprovadas: {'cidade fora do cadastro': 1}"},"negativo":{"estados":["ok","ok","ok","ok","falha"],"arquivos":[{"nome":"clientes.csv","linhas":252,"amostra":["cliente_id,nome,cidade,segmento,atualizado_em","143,Mercado Central 143, campinas,Educação,2026-04-05","114,Consultório Atlântico 114,CURITIBA,SAÚDE,2026-01-05"]},{"nome":"vendas.csv","linhas":1263,"amostra":["pedido,cliente_id,produto_id,data,quantidade,valor_unitario,status","5219,150,2,28/05/2026,1,\"189,00\",faturado","5410,106,1,31/01/2026,5,\"28,90\",faturado"]},{"nome":"produtos.csv","linhas":8,"amostra":["produto_id,nome,categoria","1,Papel A4,Escritório","2,Toner,Escritório"]}],"grafias":[["Belo Horizonte","Belo Horizonte",21],["Belo Horizonte","BELO HORIZONTE",18],["Belo Horizonte","BH",12],["São Paulo","são paulo ",17],["São Paulo","S. Paulo",16],["São Paulo","SAO PAULO",13],["São Paulo","São Paulo",8]],"vendas":[1263,25,33,1205],"dims":[252,60,72],"fato":[1205,617732.0,4],"cidades":[["Belo Horizonte",132032.1,143740.6],["Campinas",126792.7,139298.7],["Curitiba",134428.3,125986.6],["Não identificada",340.0,340.0],["Recife",100129.6,75355.7],["São Paulo",124009.3,133010.4]],"checagens":[0,0,1,0,0,0],"mensagem":"checagens reprovadas: {'quantidade ou preco invalido': 1}"}},"tabelas":{"dim_cliente":{"colunas":["sk_cliente","cliente_id","nome","cidade","segmento","valido_de","valido_ate","atual"],"linhas":[[11,111,"Oficina Primavera 111","Curitiba","Varejo","1900-01-01","2026-04-06",false],[12,111,"Oficina Primavera 111","Curitiba","Alimentação","2026-04-06","9999-12-31",true],[16,115,"Farmácia Horizonte 115","Campinas","Varejo","1900-01-01","2026-02-09",false],[17,115,"Farmácia Horizonte 115","Curitiba","Varejo","2026-02-09","9999-12-31",true]],"total":73},"fato_vendas":{"colunas":["pedido","sk_cliente","sk_produto","data","quantidade","valor"],"linhas":[[5000,66,1,"2026-08-11",6,173.4],[5001,22,1,"2026-01-21",2,57.8],[5002,46,1,"2026-07-29",6,173.4],[5003,56,6,"2026-04-22",2,109.8],[5004,2,7,"2026-05-22",1,389.0]],"total":1204},"dim_produto":{"colunas":["sk_produto","nome","categoria"],"linhas":[[1,"Papel A4","Escritório"],[2,"Toner","Escritório"],[3,"Café 1 kg","Copa"],[4,"Copos (caixa)","Copa"],[5,"Detergente 5 L","Limpeza"]],"total":8},"dim_data":{"colunas":["data","mes","trimestre","dia_semana"],"linhas":[["2026-01-01",1,1,4],["2026-01-02",1,1,5],["2026-01-03",1,1,6],["2026-01-04",1,1,7],["2026-01-05",1,1,1]],"total":365}},"clientes":[{"id":101,"nome":"Padaria do Largo","cidade":"Curitiba","vendas":[["2026-01-02",1945.0,5422],["2026-01-06",79.6,5028],["2026-01-08",85.0,5602],["2026-01-21",389.0,6211],["2026-01-23",59.7,6200],["2026-01-26",115.6,6222],["2026-02-01",2160.0,6201],["2026-02-04",2334.0,6212],["2026-02-08",86.7,6077],["2026-02-21",119.4,5183],["2026-02-27",212.5,6223],["2026-03-07",945.0,5708],["2026-03-07",86.7,6202],["2026-03-07",1945.0,6213],["2026-03-15",255.0,6049],["2026-03-19",186.0,6224],["2026-03-28",212.5,5754],["2026-04-02",778.0,6203],["2026-04-08",1134.0,6214],["2026-04-11",173.4,6225],["2026-04-16",59.7,5705],["2026-05-10",59.7,5836],["2026-05-12",329.4,6193],["2026-05-13",28.9,6204],["2026-05-24",31.0,6215],["2026-05-24",57.8,6226],["2026-06-02",2334.0,6216],["2026-06-05",57.8,6227],["2026-06-11",3240.0,5498],["2026-06-15",115.6,6205],["2026-06-21",1556.0,5035],["2026-06-26",170.0,5686],["2026-06-28",127.5,5264],["2026-07-01",127.5,6228],["2026-07-05",115.6,6217],["2026-07-07",3240.0,6206],["2026-07-16",219.6,5317],["2026-07-22",59.7,5814],["2026-08-07",778.0,6229],["2026-08-20",54.9,6207],["2026-08-20",59.7,6218],["2026-09-02",389.0,6219],["2026-09-09",274.5,6230],["2026-09-10",54.9,6208],["2026-09-20",115.6,5707],["2026-09-21",756.0,5200],["2026-09-29",19.9,5385],["2026-10-03",86.7,6220],["2026-10-11",189.0,5424],["2026-10-18",389.0,5892],["2026-10-18",378.0,6231],["2026-10-28",124.0,6209],["2026-11-03",42.5,5756],["2026-11-03",99.5,6221],["2026-11-08",164.7,5647],["2026-11-17",756.0,6210],["2026-11-21",1167.0,6232]],"opcoes":["São Paulo","Campinas","Recife"],"mudancas":{"São Paulo|2":{"versoes":[[1,"Curitiba","1900-01-01","2026-02-01"],[2,"São Paulo","2026-02-01","9999-12-31"]],"antigas":6,"historico":{"São Paulo":28456.9,"Curitiba":2673.9}},"São Paulo|3":{"versoes":[[1,"Curitiba","1900-01-01","2026-03-01"],[2,"São Paulo","2026-03-01","9999-12-31"]],"antigas":11,"historico":{"São Paulo":23544.3,"Curitiba":7586.5}},"São Paulo|4":{"versoes":[[1,"Curitiba","1900-01-01","2026-04-01"],[2,"São Paulo","2026-04-01","9999-12-31"]],"antigas":17,"historico":{"São Paulo":19914.1,"Curitiba":11216.7}},"São Paulo|5":{"versoes":[[1,"Curitiba","1900-01-01","2026-05-01"],[2,"São Paulo","2026-05-01","9999-12-31"]],"antigas":21,"historico":{"São Paulo":17769.0,"Curitiba":13361.8}},"São Paulo|6":{"versoes":[[1,"Curitiba","1900-01-01","2026-06-01"],[2,"São Paulo","2026-06-01","9999-12-31"]],"antigas":26,"historico":{"São Paulo":17262.2,"Curitiba":13868.6}},"São Paulo|7":{"versoes":[[1,"Curitiba","1900-01-01","2026-07-01"],[2,"São Paulo","2026-07-01","9999-12-31"]],"antigas":33,"historico":{"São Paulo":9661.3,"Curitiba":21469.5}},"São Paulo|8":{"versoes":[[1,"Curitiba","1900-01-01","2026-08-01"],[2,"São Paulo","2026-08-01","9999-12-31"]],"antigas":38,"historico":{"São Paulo":5898.9,"Curitiba":25231.9}},"São Paulo|9":{"versoes":[[1,"Curitiba","1900-01-01","2026-09-01"],[2,"São Paulo","2026-09-01","9999-12-31"]],"antigas":41,"historico":{"São Paulo":5006.3,"Curitiba":26124.5}},"São Paulo|10":{"versoes":[[1,"Curitiba","1900-01-01","2026-10-01"],[2,"São Paulo","2026-10-01","9999-12-31"]],"antigas":47,"historico":{"Curitiba":27734.4,"São Paulo":3396.4}},"São Paulo|11":{"versoes":[[1,"Curitiba","1900-01-01","2026-11-01"],[2,"São Paulo","2026-11-01","9999-12-31"]],"antigas":52,"historico":{"Curitiba":28901.1,"São Paulo":2229.7}},"Campinas|2":{"versoes":[[1,"Curitiba","1900-01-01","2026-02-01"],[2,"Campinas","2026-02-01","9999-12-31"]],"antigas":6,"historico":{"Campinas":28456.9,"Curitiba":2673.9}},"Campinas|3":{"versoes":[[1,"Curitiba","1900-01-01","2026-03-01"],[2,"Campinas","2026-03-01","9999-12-31"]],"antigas":11,"historico":{"Campinas":23544.3,"Curitiba":7586.5}},"Campinas|4":{"versoes":[[1,"Curitiba","1900-01-01","2026-04-01"],[2,"Campinas","2026-04-01","9999-12-31"]],"antigas":17,"historico":{"Campinas":19914.1,"Curitiba":11216.7}},"Campinas|5":{"versoes":[[1,"Curitiba","1900-01-01","2026-05-01"],[2,"Campinas","2026-05-01","9999-12-31"]],"antigas":21,"historico":{"Campinas":17769.0,"Curitiba":13361.8}},"Campinas|6":{"versoes":[[1,"Curitiba","1900-01-01","2026-06-01"],[2,"Campinas","2026-06-01","9999-12-31"]],"antigas":26,"historico":{"Campinas":17262.2,"Curitiba":13868.6}},"Campinas|7":{"versoes":[[1,"Curitiba","1900-01-01","2026-07-01"],[2,"Campinas","2026-07-01","9999-12-31"]],"antigas":33,"historico":{"Campinas":9661.3,"Curitiba":21469.5}},"Campinas|8":{"versoes":[[1,"Curitiba","1900-01-01","2026-08-01"],[2,"Campinas","2026-08-01","9999-12-31"]],"antigas":38,"historico":{"Campinas":5898.9,"Curitiba":25231.9}},"Campinas|9":{"versoes":[[1,"Curitiba","1900-01-01","2026-09-01"],[2,"Campinas","2026-09-01","9999-12-31"]],"antigas":41,"historico":{"Campinas":5006.3,"Curitiba":26124.5}},"Campinas|10":{"versoes":[[1,"Curitiba","1900-01-01","2026-10-01"],[2,"Campinas","2026-10-01","9999-12-31"]],"antigas":47,"historico":{"Campinas":3396.4,"Curitiba":27734.4}},"Campinas|11":{"versoes":[[1,"Curitiba","1900-01-01","2026-11-01"],[2,"Campinas","2026-11-01","9999-12-31"]],"antigas":52,"historico":{"Campinas":2229.7,"Curitiba":28901.1}},"Recife|2":{"versoes":[[1,"Curitiba","1900-01-01","2026-02-01"],[2,"Recife","2026-02-01","9999-12-31"]],"antigas":6,"historico":{"Curitiba":2673.9,"Recife":28456.9}},"Recife|3":{"versoes":[[1,"Curitiba","1900-01-01","2026-03-01"],[2,"Recife","2026-03-01","9999-12-31"]],"antigas":11,"historico":{"Curitiba":7586.5,"Recife":23544.3}},"Recife|4":{"versoes":[[1,"Curitiba","1900-01-01","2026-04-01"],[2,"Recife","2026-04-01","9999-12-31"]],"antigas":17,"historico":{"Recife":19914.1,"Curitiba":11216.7}},"Recife|5":{"versoes":[[1,"Curitiba","1900-01-01","2026-05-01"],[2,"Recife","2026-05-01","9999-12-31"]],"antigas":21,"historico":{"Curitiba":13361.8,"Recife":17769.0}},"Recife|6":{"versoes":[[1,"Curitiba","1900-01-01","2026-06-01"],[2,"Recife","2026-06-01","9999-12-31"]],"antigas":26,"historico":{"Recife":17262.2,"Curitiba":13868.6}},"Recife|7":{"versoes":[[1,"Curitiba","1900-01-01","2026-07-01"],[2,"Recife","2026-07-01","9999-12-31"]],"antigas":33,"historico":{"Recife":9661.3,"Curitiba":21469.5}},"Recife|8":{"versoes":[[1,"Curitiba","1900-01-01","2026-08-01"],[2,"Recife","2026-08-01","9999-12-31"]],"antigas":38,"historico":{"Recife":5898.9,"Curitiba":25231.9}},"Recife|9":{"versoes":[[1,"Curitiba","1900-01-01","2026-09-01"],[2,"Recife","2026-09-01","9999-12-31"]],"antigas":41,"historico":{"Curitiba":26124.5,"Recife":5006.3}},"Recife|10":{"versoes":[[1,"Curitiba","1900-01-01","2026-10-01"],[2,"Recife","2026-10-01","9999-12-31"]],"antigas":47,"historico":{"Curitiba":27734.4,"Recife":3396.4}},"Recife|11":{"versoes":[[1,"Curitiba","1900-01-01","2026-11-01"],[2,"Recife","2026-11-01","9999-12-31"]],"antigas":52,"historico":{"Recife":2229.7,"Curitiba":28901.1}}}},{"id":102,"nome":"Clínica Santa Luz","cidade":"Recife","vendas":[["2026-01-11",2160.0,6103],["2026-02-22",219.6,5083],["2026-03-07",1556.0,5289],["2026-03-12",28.9,5007],["2026-03-12",54.9,5985],["2026-05-02",189.0,6134],["2026-05-22",389.0,5004],["2026-06-15",378.0,5250],["2026-06-27",1080.0,5194],["2026-07-01",39.8,6032],["2026-07-03",59.7,5520],["2026-07-14",1620.0,5521],["2026-08-28",164.7,6185],["2026-09-08",54.9,5954],["2026-10-06",2700.0,5719],["2026-11-23",19.9,5663],["2026-11-29",39.8,5949]],"opcoes":["São Paulo","Campinas","Curitiba"],"mudancas":{"São Paulo|2":{"versoes":[[2,"Recife","1900-01-01","2026-02-01"],[3,"São Paulo","2026-02-01","9999-12-31"]],"antigas":1,"historico":{"São Paulo":8594.2,"Recife":2160.0}},"São Paulo|3":{"versoes":[[2,"Recife","1900-01-01","2026-03-01"],[3,"São Paulo","2026-03-01","9999-12-31"]],"antigas":2,"historico":{"São Paulo":8374.6,"Recife":2379.6}},"São Paulo|4":{"versoes":[[2,"Recife","1900-01-01","2026-04-01"],[3,"São Paulo","2026-04-01","9999-12-31"]],"antigas":5,"historico":{"São Paulo":6734.8,"Recife":4019.4}},"São Paulo|5":{"versoes":[[2,"Recife","1900-01-01","2026-05-01"],[3,"São Paulo","2026-05-01","9999-12-31"]],"antigas":5,"historico":{"São Paulo":6734.8,"Recife":4019.4}},"São Paulo|6":{"versoes":[[2,"Recife","1900-01-01","2026-06-01"],[3,"São Paulo","2026-06-01","9999-12-31"]],"antigas":7,"historico":{"São Paulo":6156.8,"Recife":4597.4}},"São Paulo|7":{"versoes":[[2,"Recife","1900-01-01","2026-07-01"],[3,"São Paulo","2026-07-01","9999-12-31"]],"antigas":9,"historico":{"São Paulo":4698.8,"Recife":6055.4}},"São Paulo|8":{"versoes":[[2,"Recife","1900-01-01","2026-08-01"],[3,"São Paulo","2026-08-01","9999-12-31"]],"antigas":12,"historico":{"São Paulo":2979.3,"Recife":7774.9}},"São Paulo|9":{"versoes":[[2,"Recife","1900-01-01","2026-09-01"],[3,"São Paulo","2026-09-01","9999-12-31"]],"antigas":13,"historico":{"São Paulo":2814.6,"Recife":7939.6}},"São Paulo|10":{"versoes":[[2,"Recife","1900-01-01","2026-10-01"],[3,"São Paulo","2026-10-01","9999-12-31"]],"antigas":14,"historico":{"São Paulo":2759.7,"Recife":7994.5}},"São Paulo|11":{"versoes":[[2,"Recife","1900-01-01","2026-11-01"],[3,"São Paulo","2026-11-01","9999-12-31"]],"antigas":15,"historico":{"São Paulo":59.7,"Recife":10694.5}},"Campinas|2":{"versoes":[[2,"Recife","1900-01-01","2026-02-01"],[3,"Campinas","2026-02-01","9999-12-31"]],"antigas":1,"historico":{"Recife":2160.0,"Campinas":8594.2}},"Campinas|3":{"versoes":[[2,"Recife","1900-01-01","2026-03-01"],[3,"Campinas","2026-03-01","9999-12-31"]],"antigas":2,"historico":{"Recife":2379.6,"Campinas":8374.6}},"Campinas|4":{"versoes":[[2,"Recife","1900-01-01","2026-04-01"],[3,"Campinas","2026-04-01","9999-12-31"]],"antigas":5,"historico":{"Recife":4019.4,"Campinas":6734.8}},"Campinas|5":{"versoes":[[2,"Recife","1900-01-01","2026-05-01"],[3,"Campinas","2026-05-01","9999-12-31"]],"antigas":5,"historico":{"Recife":4019.4,"Campinas":6734.8}},"Campinas|6":{"versoes":[[2,"Recife","1900-01-01","2026-06-01"],[3,"Campinas","2026-06-01","9999-12-31"]],"antigas":7,"historico":{"Recife":4597.4,"Campinas":6156.8}},"Campinas|7":{"versoes":[[2,"Recife","1900-01-01","2026-07-01"],[3,"Campinas","2026-07-01","9999-12-31"]],"antigas":9,"historico":{"Recife":6055.4,"Campinas":4698.8}},"Campinas|8":{"versoes":[[2,"Recife","1900-01-01","2026-08-01"],[3,"Campinas","2026-08-01","9999-12-31"]],"antigas":12,"historico":{"Recife":7774.9,"Campinas":2979.3}},"Campinas|9":{"versoes":[[2,"Recife","1900-01-01","2026-09-01"],[3,"Campinas","2026-09-01","9999-12-31"]],"antigas":13,"historico":{"Recife":7939.6,"Campinas":2814.6}},"Campinas|10":{"versoes":[[2,"Recife","1900-01-01","2026-10-01"],[3,"Campinas","2026-10-01","9999-12-31"]],"antigas":14,"historico":{"Recife":7994.5,"Campinas":2759.7}},"Campinas|11":{"versoes":[[2,"Recife","1900-01-01","2026-11-01"],[3,"Campinas","2026-11-01","9999-12-31"]],"antigas":15,"historico":{"Recife":10694.5,"Campinas":59.7}},"Curitiba|2":{"versoes":[[2,"Recife","1900-01-01","2026-02-01"],[3,"Curitiba","2026-02-01","9999-12-31"]],"antigas":1,"historico":{"Recife":2160.0,"Curitiba":8594.2}},"Curitiba|3":{"versoes":[[2,"Recife","1900-01-01","2026-03-01"],[3,"Curitiba","2026-03-01","9999-12-31"]],"antigas":2,"historico":{"Recife":2379.6,"Curitiba":8374.6}},"Curitiba|4":{"versoes":[[2,"Recife","1900-01-01","2026-04-01"],[3,"Curitiba","2026-04-01","9999-12-31"]],"antigas":5,"historico":{"Recife":4019.4,"Curitiba":6734.8}},"Curitiba|5":{"versoes":[[2,"Recife","1900-01-01","2026-05-01"],[3,"Curitiba","2026-05-01","9999-12-31"]],"antigas":5,"historico":{"Recife":4019.4,"Curitiba":6734.8}},"Curitiba|6":{"versoes":[[2,"Recife","1900-01-01","2026-06-01"],[3,"Curitiba","2026-06-01","9999-12-31"]],"antigas":7,"historico":{"Recife":4597.4,"Curitiba":6156.8}},"Curitiba|7":{"versoes":[[2,"Recife","1900-01-01","2026-07-01"],[3,"Curitiba","2026-07-01","9999-12-31"]],"antigas":9,"historico":{"Recife":6055.4,"Curitiba":4698.8}},"Curitiba|8":{"versoes":[[2,"Recife","1900-01-01","2026-08-01"],[3,"Curitiba","2026-08-01","9999-12-31"]],"antigas":12,"historico":{"Curitiba":2979.3,"Recife":7774.9}},"Curitiba|9":{"versoes":[[2,"Recife","1900-01-01","2026-09-01"],[3,"Curitiba","2026-09-01","9999-12-31"]],"antigas":13,"historico":{"Recife":7939.6,"Curitiba":2814.6}},"Curitiba|10":{"versoes":[[2,"Recife","1900-01-01","2026-10-01"],[3,"Curitiba","2026-10-01","9999-12-31"]],"antigas":14,"historico":{"Curitiba":2759.7,"Recife":7994.5}},"Curitiba|11":{"versoes":[[2,"Recife","1900-01-01","2026-11-01"],[3,"Curitiba","2026-11-01","9999-12-31"]],"antigas":15,"historico":{"Curitiba":59.7,"Recife":10694.5}}}},{"id":103,"nome":"Escola Aprender","cidade":"São Paulo","vendas":[["2026-01-01",173.4,5674],["2026-01-04",219.6,5523],["2026-03-05",42.5,5106],["2026-03-05",186.0,5536],["2026-03-09",778.0,5629],["2026-03-09",1556.0,6083],["2026-04-19",85.0,5590],["2026-06-09",219.6,5661],["2026-06-30",3240.0,5640],["2026-07-01",186.0,5270],["2026-07-19",62.0,5603],["2026-08-06",1556.0,5753],["2026-09-13",567.0,5848],["2026-09-29",164.7,5935],["2026-10-06",274.5,5979],["2026-10-09",173.4,6025],["2026-11-13",567.0,5987],["2026-11-15",54.9,5182]],"opcoes":["Campinas","Curitiba","Recife"],"mudancas":{"Campinas|2":{"versoes":[[3,"São Paulo","1900-01-01","2026-02-01"],[4,"Campinas","2026-02-01","9999-12-31"]],"antigas":2,"historico":{"São Paulo":393.0,"Campinas":9712.6}},"Campinas|3":{"versoes":[[3,"São Paulo","1900-01-01","2026-03-01"],[4,"Campinas","2026-03-01","9999-12-31"]],"antigas":2,"historico":{"São Paulo":393.0,"Campinas":9712.6}},"Campinas|4":{"versoes":[[3,"São Paulo","1900-01-01","2026-04-01"],[4,"Campinas","2026-04-01","9999-12-31"]],"antigas":6,"historico":{"São Paulo":2955.5,"Campinas":7150.1}},"Campinas|5":{"versoes":[[3,"São Paulo","1900-01-01","2026-05-01"],[4,"Campinas","2026-05-01","9999-12-31"]],"antigas":7,"historico":{"São Paulo":3040.5,"Campinas":7065.1}},"Campinas|6":{"versoes":[[3,"São Paulo","1900-01-01","2026-06-01"],[4,"Campinas","2026-06-01","9999-12-31"]],"antigas":7,"historico":{"Campinas":7065.1,"São Paulo":3040.5}},"Campinas|7":{"versoes":[[3,"São Paulo","1900-01-01","2026-07-01"],[4,"Campinas","2026-07-01","9999-12-31"]],"antigas":9,"historico":{"São Paulo":6500.1,"Campinas":3605.5}},"Campinas|8":{"versoes":[[3,"São Paulo","1900-01-01","2026-08-01"],[4,"Campinas","2026-08-01","9999-12-31"]],"antigas":11,"historico":{"São Paulo":6748.1,"Campinas":3357.5}},"Campinas|9":{"versoes":[[3,"São Paulo","1900-01-01","2026-09-01"],[4,"Campinas","2026-09-01","9999-12-31"]],"antigas":12,"historico":{"São Paulo":8304.1,"Campinas":1801.5}},"Campinas|10":{"versoes":[[3,"São Paulo","1900-01-01","2026-10-01"],[4,"Campinas","2026-10-01","9999-12-31"]],"antigas":14,"historico":{"Campinas":1069.8,"São Paulo":9035.8}},"Campinas|11":{"versoes":[[3,"São Paulo","1900-01-01","2026-11-01"],[4,"Campinas","2026-11-01","9999-12-31"]],"antigas":16,"historico":{"São Paulo":9483.7,"Campinas":621.9}},"Curitiba|2":{"versoes":[[3,"São Paulo","1900-01-01","2026-02-01"],[4,"Curitiba","2026-02-01","9999-12-31"]],"antigas":2,"historico":{"São Paulo":393.0,"Curitiba":9712.6}},"Curitiba|3":{"versoes":[[3,"São Paulo","1900-01-01","2026-03-01"],[4,"Curitiba","2026-03-01","9999-12-31"]],"antigas":2,"historico":{"São Paulo":393.0,"Curitiba":9712.6}},"Curitiba|4":{"versoes":[[3,"São Paulo","1900-01-01","2026-04-01"],[4,"Curitiba","2026-04-01","9999-12-31"]],"antigas":6,"historico":{"São Paulo":2955.5,"Curitiba":7150.1}},"Curitiba|5":{"versoes":[[3,"São Paulo","1900-01-01","2026-05-01"],[4,"Curitiba","2026-05-01","9999-12-31"]],"antigas":7,"historico":{"São Paulo":3040.5,"Curitiba":7065.1}},"Curitiba|6":{"versoes":[[3,"São Paulo","1900-01-01","2026-06-01"],[4,"Curitiba","2026-06-01","9999-12-31"]],"antigas":7,"historico":{"São Paulo":3040.5,"Curitiba":7065.1}},"Curitiba|7":{"versoes":[[3,"São Paulo","1900-01-01","2026-07-01"],[4,"Curitiba","2026-07-01","9999-12-31"]],"antigas":9,"historico":{"São Paulo":6500.1,"Curitiba":3605.5}},"Curitiba|8":{"versoes":[[3,"São Paulo","1900-01-01","2026-08-01"],[4,"Curitiba","2026-08-01","9999-12-31"]],"antigas":11,"historico":{"São Paulo":6748.1,"Curitiba":3357.5}},"Curitiba|9":{"versoes":[[3,"São Paulo","1900-01-01","2026-09-01"],[4,"Curitiba","2026-09-01","9999-12-31"]],"antigas":12,"historico":{"São Paulo":8304.1,"Curitiba":1801.5}},"Curitiba|10":{"versoes":[[3,"São Paulo","1900-01-01","2026-10-01"],[4,"Curitiba","2026-10-01","9999-12-31"]],"antigas":14,"historico":{"São Paulo":9035.8,"Curitiba":1069.8}},"Curitiba|11":{"versoes":[[3,"São Paulo","1900-01-01","2026-11-01"],[4,"Curitiba","2026-11-01","9999-12-31"]],"antigas":16,"historico":{"Curitiba":621.9,"São Paulo":9483.7}},"Recife|2":{"versoes":[[3,"São Paulo","1900-01-01","2026-02-01"],[4,"Recife","2026-02-01","9999-12-31"]],"antigas":2,"historico":{"Recife":9712.6,"São Paulo":393.0}},"Recife|3":{"versoes":[[3,"São Paulo","1900-01-01","2026-03-01"],[4,"Recife","2026-03-01","9999-12-31"]],"antigas":2,"historico":{"Recife":9712.6,"São Paulo":393.0}},"Recife|4":{"versoes":[[3,"São Paulo","1900-01-01","2026-04-01"],[4,"Recife","2026-04-01","9999-12-31"]],"antigas":6,"historico":{"Recife":7150.1,"São Paulo":2955.5}},"Recife|5":{"versoes":[[3,"São Paulo","1900-01-01","2026-05-01"],[4,"Recife","2026-05-01","9999-12-31"]],"antigas":7,"historico":{"Recife":7065.1,"São Paulo":3040.5}},"Recife|6":{"versoes":[[3,"São Paulo","1900-01-01","2026-06-01"],[4,"Recife","2026-06-01","9999-12-31"]],"antigas":7,"historico":{"Recife":7065.1,"São Paulo":3040.5}},"Recife|7":{"versoes":[[3,"São Paulo","1900-01-01","2026-07-01"],[4,"Recife","2026-07-01","9999-12-31"]],"antigas":9,"historico":{"Recife":3605.5,"São Paulo":6500.1}},"Recife|8":{"versoes":[[3,"São Paulo","1900-01-01","2026-08-01"],[4,"Recife","2026-08-01","9999-12-31"]],"antigas":11,"historico":{"Recife":3357.5,"São Paulo":6748.1}},"Recife|9":{"versoes":[[3,"São Paulo","1900-01-01","2026-09-01"],[4,"Recife","2026-09-01","9999-12-31"]],"antigas":12,"historico":{"Recife":1801.5,"São Paulo":8304.1}},"Recife|10":{"versoes":[[3,"São Paulo","1900-01-01","2026-10-01"],[4,"Recife","2026-10-01","9999-12-31"]],"antigas":14,"historico":{"Recife":1069.8,"São Paulo":9035.8}},"Recife|11":{"versoes":[[3,"São Paulo","1900-01-01","2026-11-01"],[4,"Recife","2026-11-01","9999-12-31"]],"antigas":16,"historico":{"Recife":621.9,"São Paulo":9483.7}}}}],"codigo":["-- Bronze: copia fiel, tudo como texto.\nCREATE OR REPLACE TABLE bronze_clientes AS SELECT * FROM read_csv('{raw}/clientes.csv', header = true, all_varchar = true);\nCREATE OR REPLACE TABLE bronze_cidades  AS SELECT * FROM read_csv('{raw}/cidades.csv',  header = true, all_varchar = true);\nCREATE OR REPLACE TABLE bronze_produtos AS SELECT * FROM read_csv('{raw}/produtos.csv', header = true, all_varchar = true);\nCREATE OR REPLACE TABLE bronze_vendas   AS SELECT * FROM read_csv('{raw}/vendas.csv',   header = true, all_varchar = true);","-- Prata: uma grafia por cidade, nomes sem espacos sobrando, tipos certos e duplicadas fora.\nCREATE OR REPLACE TABLE ref_cidade AS\n  SELECT DISTINCT lower(strip_accents(trim(grafia))) AS chave, cidade FROM bronze_cidades;\n\n-- cidade que nao existe no cadastro fica NULL e reprova a carga\nCREATE OR REPLACE TABLE prata_clientes AS\n  SELECT DISTINCT CAST(b.cliente_id AS INTEGER)                       AS cliente_id,\n         regexp_replace(trim(b.nome), '\\s+', ' ', 'g')                AS nome,\n         c.cidade,\n         upper(b.segmento[1]) || lower(b.segmento[2:])                AS segmento,\n         CAST(b.atualizado_em AS DATE)                                AS desde\n  FROM bronze_clientes b\n  LEFT JOIN ref_cidade c ON c.chave = lower(strip_accents(trim(b.cidade)));\n\n-- linhas identicas sao reimportacao: contam uma vez\nCREATE OR REPLACE TABLE prata_vendas AS\n  SELECT DISTINCT CAST(pedido AS INTEGER) AS pedido, CAST(cliente_id AS INTEGER) AS cliente_id,\n         CAST(produto_id AS INTEGER) AS produto_id, CAST(strptime(data, '%d/%m/%Y') AS DATE) AS data,\n         CAST(quantidade AS INTEGER) AS quantidade,\n         CAST(replace(valor_unitario, ',', '.') AS DECIMAL(10, 2)) AS valor_unitario, status\n  FROM bronze_vendas;","-- Dimensoes. dim_cliente guarda historico (SCD tipo 2): cada mudanca vira uma versao nova.\nCREATE OR REPLACE TABLE dim_cliente AS\nWITH marcado AS (\n  SELECT *, lag(row(nome, cidade, segmento)) OVER (PARTITION BY cliente_id ORDER BY desde) AS anterior\n  FROM prata_clientes\n),\nmudancas AS (  -- reexportacao sem novidade nao cria versao\n  SELECT * FROM marcado WHERE anterior IS NULL OR anterior IS DISTINCT FROM row(nome, cidade, segmento)\n)\nSELECT row_number() OVER (ORDER BY cliente_id, desde) AS sk_cliente,\n       cliente_id, nome, cidade, segmento,\n       CASE WHEN lag(desde) OVER w IS NULL THEN DATE '1900-01-01' ELSE desde END AS valido_de,\n       coalesce(lead(desde) OVER w, DATE '9999-12-31')                           AS valido_ate,\n       lead(desde) OVER w IS NULL                                                AS atual\nFROM mudancas\nWINDOW w AS (PARTITION BY cliente_id ORDER BY desde);\n\n-- membro para venda de quem ainda nao tem cadastro: o dinheiro nao some do total\nINSERT INTO dim_cliente\n  VALUES (-1, NULL, 'Não identificado', 'Não identificada', 'Não identificado', DATE '1900-01-01', DATE '9999-12-31', true);\n\nCREATE OR REPLACE TABLE dim_produto AS\n  SELECT CAST(produto_id AS INTEGER) AS sk_produto, nome, categoria FROM bronze_produtos;\n\nCREATE OR REPLACE TABLE dim_data AS\n  SELECT CAST(d AS DATE) AS data, month(d) AS mes, quarter(d) AS trimestre, isodow(d) AS dia_semana\n  FROM range(DATE '2026-01-01', DATE '2027-01-01', INTERVAL 1 DAY) t(d);","-- Fato: uma linha por pedido faturado, apontando para a versao do cliente que valia NA DATA DA VENDA.\nCREATE OR REPLACE TABLE fato_vendas AS\n  SELECT v.pedido,\n         coalesce(c.sk_cliente, -1)          AS sk_cliente,\n         v.produto_id                        AS sk_produto,\n         v.data,\n         v.quantidade,\n         v.quantidade * v.valor_unitario     AS valor\n  FROM prata_vendas v\n  LEFT JOIN dim_cliente c\n    ON c.cliente_id = v.cliente_id AND v.data >= c.valido_de AND v.data < c.valido_ate\n  WHERE v.status = 'faturado';\n\n-- A comparacao que justifica o historico: cidade da epoca x cidade de hoje.\nCREATE OR REPLACE TABLE receita_por_cidade AS\nWITH epoca AS (\n  SELECT d.cidade, sum(f.valor) AS valor\n  FROM fato_vendas f JOIN dim_cliente d USING (sk_cliente) GROUP BY d.cidade\n),\nhoje AS (\n  SELECT a.cidade, sum(f.valor) AS valor\n  FROM fato_vendas f\n  JOIN dim_cliente d USING (sk_cliente)\n  JOIN dim_cliente a ON a.atual AND a.cliente_id IS NOT DISTINCT FROM d.cliente_id\n  GROUP BY a.cidade\n)\nSELECT cidade, coalesce(epoca.valor, 0) AS com_historico, coalesce(hoje.valor, 0) AS sobrescrevendo\nFROM epoca FULL JOIN hoje USING (cidade)\nORDER BY cidade;","CHECAGENS = {\n    \"cidade fora do cadastro\": \"SELECT count(*) FROM prata_clientes WHERE cidade IS NULL\",\n    \"duas fichas diferentes no mesmo dia\": \"SELECT count(*) FROM (SELECT 1 FROM prata_clientes GROUP BY cliente_id, desde HAVING count(*) > 1)\",\n    \"quantidade ou preco invalido\": \"SELECT count(*) FROM prata_vendas WHERE quantidade <= 0 OR valor_unitario <= 0\",\n    \"produto sem cadastro\": \"SELECT count(*) FROM prata_vendas WHERE produto_id NOT IN (SELECT sk_produto FROM dim_produto)\",\n    \"cliente sem exatamente uma versao atual\": \"SELECT count(*) FROM (SELECT cliente_id FROM dim_cliente GROUP BY cliente_id HAVING count(*) FILTER (WHERE atual) <> 1)\",\n    \"venda duplicada ou perdida na fato\": \"SELECT abs((SELECT count(*) FROM fato_vendas) - (SELECT count(*) FROM prata_vendas WHERE status = 'faturado'))\",\n}\n\n    falhas = {nome: n for nome, q in CHECAGENS.items() if (n := um(q))}\n    if falhas:\n        raise QualidadeError(f\"checagens reprovadas: {falhas}\")"],"grafias":{"s. paulo":"São Paulo","recife":"Recife","sao paulo":"São Paulo","campinas":"Campinas","bh":"Belo Horizonte","curitiba":"Curitiba","belo horizonte":"Belo Horizonte"}};
+const T={
+pt:{back:'← Portfólio',h1:'Um cliente muda de cidade. O que acontece com as vendas antigas?',lead:'Se o cadastro é simplesmente sobrescrito, o passado muda junto. Este modelo estrela em SQL guarda o histórico, e cada venda continua onde aconteceu.',code:'Ver o código no GitHub →',
+moveH:'Mude um cliente de cidade',moveP:'Escolha quem muda e para onde. Arraste a data no gráfico, assista o ano passar ou clique em uma venda.',play:'▶ Assistir o ano',pause:'❚❚ Pausar',same:c=>`Até aqui as duas visões são iguais: tudo foi vendido em ${c}.`,tap:'Clique em um ponto para ver em qual versão do cliente a venda cai.',order:'Pedido',rej:'não reconhecida: a carga pararia',tryit:'Digite uma cidade como quiser',qCli:'Cliente',qCity:'Muda para',qWhen:m=>`Em 1º de ${m}`,months:'janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro'.split(' '),
+good:'Com histórico',bad:'Sobrescrevendo',story:(v,a,b)=>`Sobrescrevendo, ${v} vendidos em ${a} passariam a aparecer como se fossem de ${b}.`,vers:'O que fica gravado em dim_cliente',cols:['Versão','Cidade','Vale de','Vale até'],now:'hoje',start:'início',moved:'mudança',
+pipeH:'O pipeline por dentro',pipeP:'Escolha uma situação e clique nas etapas para ver o que acontece com os dados.',run:'▶ Rodar de novo',
+cases:{normal:'Carga normal',reimporta:'Tudo reimportado',desconhecido:'Cliente sem cadastro',cidade:'Cidade digitada errada',negativo:'Quantidade negativa'},
+note:{normal:'Cadastro e vendas como saem da origem, já com bagunça.',reimporta:'Cadastro e vendas chegam duas vezes. O resultado não pode mudar.',desconhecido:'20 vendas de um cliente que ainda não foi cadastrado. O dinheiro não pode sumir.',cidade:'Chega uma ficha com "Curitba".',negativo:'Chega uma venda com quantidade -3.'},
+sim:'As situações alteram só os arquivos de entrada; quem responde é o código do pipeline.',
+stages:[['Bronze','cópia fiel'],['Prata','limpa'],['Dimensões','histórico'],['Fato','vendas'],['Checagens','pode publicar?']],
+st:{ok:'ok',falha:'parou aqui',rodando:'rodando',espera:'aguardando'},
+bro:'Os arquivos entram como texto, sem correção.',rows:n=>`${n} linhas`,
+pra:'Cada cidade passa a ter uma grafia só, e vendas repetidas contam uma vez.',spell:['Cidade oficial','Como foi digitada','Vezes'],unknown:'não reconhecida',funnel:['Vendas recebidas','Duplicadas removidas','Canceladas','Faturadas'],
+dim:'Só uma mudança real cria versão nova. Reexportar a mesma ficha não cria nada.',dimk:['fichas recebidas','clientes','versões gravadas'],
+fat:'Cada venda aponta para a versão do cliente que valia na data dela.',fatk:['vendas','total','sem cadastro'],bycity:['Cidade','Com histórico','Sobrescrevendo'],
+chk:'Se qualquer regra falhar, a carga para sem publicar número errado.',checks:['Cidade fora do cadastro','Duas fichas diferentes no mesmo dia','Quantidade ou preço inválido','Produto sem cadastro','Cliente sem exatamente uma versão atual','Venda duplicada ou perdida na fato'],show:'Ver o trecho de código',
+starH:'O modelo estrela',starP:'Uma tabela de fatos no centro e três dimensões em volta. Clique em uma para ver linhas de exemplo.',star:{dim_cliente:'quem comprou',fato_vendas:'o que foi vendido',dim_produto:'o quê',dim_data:'quando'},total:n=>`${n} linhas`,
+testH:'Como sei que funciona',testP:'O gerador anota quem realmente mudou e o pipeline não lê essa anotação. Os testes exigem o mesmo histórico em 20 cargas sorteadas, cada venda na cidade da época e o mesmo resultado ao reimportar tudo.',
+limits:['O histórico é tão preciso quanto a data de atualização da ficha na origem.','Não trata correções retroativas, como um cadastro que sempre esteve errado.','Roda em DuckDB; não foi testado em BigQuery.'],foot:'Guilherme Augusto Justino · todos os dados são fictícios',loc:'pt-BR',tr:{}},
+en:{back:'← Portfolio',h1:'A customer moves to another city. What happens to past sales?',lead:'If the record is simply overwritten, the past changes with it. This SQL star schema keeps the history, so every sale stays where it happened.',code:'See the code on GitHub →',
+moveH:'Move a customer',moveP:'Pick who moves and where. Drag the date on the chart, watch the year go by or click a sale.',play:'▶ Watch the year',pause:'❚❚ Pause',same:c=>`So far both views match: everything was sold in ${c}.`,tap:'Click a dot to see which customer version the sale falls into.',order:'Order',rej:'not recognised: the load would stop',tryit:'Type a city any way you like',qCli:'Customer',qCity:'Moves to',qWhen:m=>`On 1 ${m}`,months:'January February March April May June July August September October November'.split(' '),
+good:'With history',bad:'Overwriting',story:(v,a,b)=>`Overwriting, ${v} sold in ${a} would show up as if it came from ${b}.`,vers:'What gets stored in dim_cliente',cols:['Version','City','Valid from','Valid to'],now:'today',start:'start',moved:'move',
+pipeH:'Inside the pipeline',pipeP:'Pick a situation and click the steps to see what happens to the data.',run:'▶ Run again',
+cases:{normal:'Normal load',reimporta:'Everything re-imported',desconhecido:'Unregistered customer',cidade:'Misspelled city',negativo:'Negative quantity'},
+note:{normal:'Records and sales as they leave the source, mess included.',reimporta:'Records and sales arrive twice. The result must not change.',desconhecido:'20 sales from a customer who is not registered yet. The money must not vanish.',cidade:'A record arrives with "Curitba".',negativo:'A sale arrives with quantity -3.'},
+sim:'Situations change only the input files; the pipeline code does the responding.',
+stages:[['Bronze','raw copy'],['Silver','cleaned'],['Dimensions','history'],['Fact','sales'],['Checks','safe to publish?']],
+st:{ok:'ok',falha:'stopped here',rodando:'running',espera:'waiting'},
+bro:'Files land as text, with no fixes.',rows:n=>`${n} rows`,
+pra:'Each city gets a single spelling, and repeated sales count once.',spell:['Official city','As typed','Times'],unknown:'not recognised',funnel:['Sales received','Duplicates removed','Cancelled','Invoiced'],
+dim:'Only a real change creates a new version. Re-exporting the same record creates nothing.',dimk:['records received','customers','versions stored'],
+fat:'Each sale points to the customer version that was valid on its date.',fatk:['sales','total','unregistered'],bycity:['City','With history','Overwriting'],
+chk:'If any rule fails, the load stops without publishing a wrong number.',checks:['City not in the reference list','Two different records on the same day','Invalid quantity or price','Unknown product','Customer without exactly one current version','Sale duplicated or lost in the fact table'],show:'Show the code',
+starH:'The star schema',starP:'One fact table in the middle and three dimensions around it. Click one to see sample rows.',star:{dim_cliente:'who bought',fato_vendas:'what was sold',dim_produto:'which product',dim_data:'when'},total:n=>`${n} rows`,
+testH:'How I know it works',testP:'The generator records who really changed, and the pipeline never reads that record. Tests require the same history across 20 random loads, every sale in the city of its time and the same result after re-importing everything.',
+limits:['History is only as accurate as the update date in the source.','Retroactive corrections, such as a record that was always wrong, are not handled.','Runs on DuckDB; not tested on BigQuery.'],foot:'Guilherme Augusto Justino · all data is fictitious',loc:'en-US',tr:{'Não identificada':'Unidentified'}}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let lang=new URLSearchParams(location.search).get('lang');
+if(!T[lang]){try{lang=localStorage.getItem('lang')}catch(e){}}
+if(!T[lang])lang=navigator.language.startsWith('pt')?'pt':'en';
+let caso='normal', etapa=0, passo=5, timer, cli=0, cidade=0, tabela='dim_cliente';
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const L=()=>T[lang];
+const brl=v=>v.toLocaleString(L().loc,{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const n=v=>v.toLocaleString(L().loc);
+const dia=s=>s.startsWith('1900')?L().start:s.startsWith('9999')?L().now:new Date(s+'T12:00:00Z').toLocaleDateString(L().loc,{timeZone:'UTC'});
+const esc=s=>String(s??'—').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const tr=a=>'<tr>'+a.map(x=>`<td>${x}</td>`).join('')+'</tr>';
+const th=a=>'<tr>'+a.map(x=>`<th>${x}</th>`).join('')+'</tr>';
+const barra=p=>`<span><i style="width:${p}%"></i></span>`;
+
+/* ---- mudar de cidade: play, arrastar a data, clicar numa venda ---- */
+let quando=null /* null = ano inteiro; senao, o instante do play */, venda=null, tocando=0, arrasta=false, W=700, virouAntes=null;
+const INI=Date.UTC(2026,0,1), FIM=Date.UTC(2026,11,1);
+const ms=s=>Date.parse(s+'T00:00:00Z');
+const X=t=>10+(t-INI)/(FIM-INI)*(W-20);
+function atual(){const c=SIM.clientes[cli], nova=c.opcoes[cidade], mes=+$('#when').value; return {c,nova,mes,m:c.mudancas[`${nova}|${mes}`],corte:Date.UTC(2026,mes-1,1)}}
+function mover(){
+  const l=L(), {c,nova,mes,m,corte}=atual();
+  $('#cli').innerHTML=SIM.clientes.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===cli}">${x.nome}</button>`).join('');
+  $('#city').innerHTML=c.opcoes.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===cidade}">${x}</button>`).join('');
+  $('#whenL').textContent=l.qWhen(l.months[mes-1]);
+  $('#play').textContent=tocando?l.pause:l.play;
+  W=$('#time').clientWidth||700;
+  const mx=Math.max(...c.vendas.map(v=>v[1])), corteX=X(corte);
+  let g=c.vendas.map(([d,v],i)=>`<circle class="${i<m.antigas?'old':'new'}" data-i="${i}" cx="${X(ms(d))}" cy="${84-v/mx*56}" r="${3+Math.sqrt(v/mx)*5}"/>`).join('');
+  g+=`<line class="cur" id="cur" y1="6" y2="100" x1="-9" x2="-9"/><line class="cut" x1="${corteX}" x2="${corteX}" y1="6" y2="100"/><text x="${corteX+(corteX>W/2?-6:6)}" y="14" text-anchor="${corteX>W/2?'end':'start'}">${l.moved}</text><g class="grip" transform="translate(${corteX},100)"><circle r="9"/><path d="M-4 0L-1 -3V3ZM4 0L1 -3V3Z"/></g>`;
+  g+=[0,2,4,6,8,10].map(k=>`<text x="${X(Date.UTC(2026,k,1))}" y="126">${l.months[k].slice(0,3)}</text>`).join('');
+  $('#time').innerHTML=g;$('#time').setAttribute('viewBox',`0 0 ${W} 130`);$('#time').setAttribute('aria-label',l.moveH);
+  const quadro=(id,cls,titulo)=>`<div class="view ${cls}" id="${id}"><b>${titulo}</b>${[c.cidade,nova].map((nome,i)=>`<div class="${i?'n':''}"><span>${nome}</span><span><i></i></span><span></span></div>`).join('')}</div>`;
+  const chave=[lang,cli,cidade].join();
+  if($('#views').dataset.k!==chave){$('#views').innerHTML=quadro('vh','good',l.good)+quadro('vs','bad',l.bad);$('#views').dataset.k=chave}
+  $('#vtab').innerHTML=th(l.cols)+m.versoes.map((v,i)=>tr([i+1,v[1],dia(v[2]),dia(v[3])])).join('');
+  pintar();
+}
+function pintar(){
+  const l=L(), {c,nova,m,corte}=atual(), agora=quando??FIM, tudo=c.vendas.reduce((s,v)=>s+v[1],0);
+  let antes=0, depois=0;
+  c.vendas.forEach(([d,v],i)=>{const vis=ms(d)<=agora; if(vis){if(i<m.antigas)antes+=v;else depois+=v}
+    const el=$(`#time circle[data-i="${i}"]`); el.classList.toggle('off',!vis); el.classList.toggle('sel',i===venda)});
+  const virou=agora>=corte;
+  const encher=(id,vals)=>$$(`#${id} div`).forEach((linha,i)=>{linha.querySelector('i').style.width=vals[i]/tudo*100+'%';linha.lastElementChild.textContent=brl(vals[i])});
+  encher('vh',[antes,depois]); encher('vs',virou?[0,antes+depois]:[antes+depois,0]);
+  if(virou&&virouAntes===false){const q=$('#vs');q.classList.remove('flash');void q.offsetWidth;q.classList.add('flash')}
+  virouAntes=virou;
+  $('#story').textContent=virou?l.story(brl(antes),c.cidade,nova):l.same(c.cidade);
+  $('#clock').textContent=quando===null?'':new Date(quando).toLocaleDateString(l.loc,{timeZone:'UTC',day:'2-digit',month:'long'});
+  const cur=$('#cur'), cx=quando===null?-9:X(quando); cur.setAttribute('x1',cx); cur.setAttribute('x2',cx);
+  $$('#vtab tr').forEach((linha,i)=>linha.classList.toggle('hit',venda!==null&&i===(venda<m.antigas?1:2)));
+  const box=$('#sale');
+  if(venda===null){box.innerHTML=`<span class="hint">${l.tap}</span>`;return}
+  const [d,v,pedido]=c.vendas[venda], ver=m.versoes[venda<m.antigas?0:1];
+  box.innerHTML=`<b>${l.order} ${pedido} · ${dia(d)} · ${brl(v)}</b><code>${dia(d)} ≥ ${dia(ver[2])}  AND  ${dia(d)} &lt; ${dia(ver[3])}  →  sk_cliente ${ver[0]}</code><span>${l.good}: <b>${ver[1]}</b> · ${l.bad}: <b>${virou?nova:c.cidade}</b></span>`;
+}
+function parar(){cancelAnimationFrame(tocando);tocando=0;$('#play').textContent=L().play}
+function tocar(){
+  if(tocando){parar();return}
+  const t0=performance.now(); venda=null; virouAntes=null;
+  const passo=agora=>{const p=Math.max(0,Math.min(1,(agora-t0)/9000)); quando=p<1?INI+(FIM-INI)*p:null; pintar(); if(p<1)tocando=requestAnimationFrame(passo); else parar()};
+  tocando=requestAnimationFrame(passo); $('#play').textContent=L().pause;
+}
+function reiniciar(){parar();quando=null;virouAntes=null}
+function definirMes(m){if(+$('#when').value===m&&quando===null)return;reiniciar();$('#when').value=m;mover()}
+const posicao=e=>{const r=$('#time').getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*130/r.height]};
+const mesEm=x=>{const d=new Date(INI+(x-10)/(W-20)*(FIM-INI));return Math.max(2,Math.min(11,d.getUTCMonth()+1+(d.getUTCDate()>15?1:0)))};
+$('#time').addEventListener('pointerdown',e=>{
+  const [x,y]=posicao(e); let perto=null, dist=14;
+  $$('#time circle[data-i]:not(.off)').forEach(el=>{const d=Math.hypot(el.cx.baseVal.value-x,el.cy.baseVal.value-y);if(d<dist){dist=d;perto=+el.dataset.i}});
+  if(perto!==null){parar();venda=perto;pintar();return}
+  arrasta=true;try{$('#time').setPointerCapture(e.pointerId)}catch(err){}definirMes(mesEm(x));
+});
+$('#time').addEventListener('pointermove',e=>{if(arrasta)definirMes(mesEm(posicao(e)[0]))});
+['pointerup','pointercancel'].forEach(t=>$('#time').addEventListener(t,()=>arrasta=false));
+$('#cli').addEventListener('click',e=>{const b=e.target.closest('button');if(b){reiniciar();venda=null;cli=+b.dataset.i;cidade=0;mover()}});
+$('#city').addEventListener('click',e=>{const b=e.target.closest('button');if(b){reiniciar();cidade=+b.dataset.i;mover()}});
+$('#when').addEventListener('input',()=>{reiniciar();mover()});
+$('#play').addEventListener('click',tocar);
+
+/* ---- testar uma grafia: mesma regra do SQL (trim, minusculas, sem acento) ---- */
+let grafia='  SÃO PAULO ';
+function testarGrafia(){
+  const r=$('#res'); if(!r)return;
+  const achou=SIM.grafias[grafia.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')];
+  r.className=achou?'ok':'no'; r.textContent=achou?'✓ '+achou:'✕ '+L().rej;
+}
+$('#det').addEventListener('input',e=>{if(e.target.id==='spell'){grafia=e.target.value;testarGrafia()}});
+$('#det').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){grafia=b.dataset.g;$('#spell').value=grafia;testarGrafia()}});
+
+
+/* ---- pipeline ---- */
+function painelEtapa(){
+  const l=L(), r=SIM.casos[caso];
+  let h=`<h3>${etapa+1}. ${l.stages[etapa][0]}</h3>`;
+  if(etapa===0){
+    h+=`<p>${l.bro}</p>`+r.arquivos.map(a=>`<small>${a.nome} · ${l.rows(n(a.linhas))}</small><pre>${esc(a.amostra.join('\n'))}</pre>`).join('');
+  }else if(etapa===1){
+    h+=`<p>${l.pra}</p><small>${l.tryit}</small><div class="spell"><input id="spell" value="${esc(grafia).replace(/"/g,'&quot;')}" aria-label="${l.tryit}"><span id="res" aria-live="polite"></span></div><div class="cases">${['bh','Curitiba','S. Paulo','Curitba'].map(g=>`<button data-g="${g}">${g}</button>`).join('')}</div><small></small><table>${th(l.spell)}${r.grafias.map(([o,g,q])=>`<tr class="${o?'':'revisado'}">${[o||l.unknown,`<code>"${esc(g)}"</code>`,q].map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+    h+=`<small></small><div class="funnel">${r.vendas.map((x,i)=>`<div class="${i===1||i===2?'fora':''}"><span>${l.funnel[i]}</span>${barra(x/r.vendas[0]*100)}<span>${n(x)}</span></div>`).join('')}</div>`;
+  }else if(etapa===2){
+    const t=SIM.tabelas.dim_cliente;
+    h+=`<p>${l.dim}</p><div class="files">${r.dims.map((v,i)=>`<div class="mud"><b>${n(v)}</b><span>${l.dimk[i]}</span></div>`).join('')}</div><small>dim_cliente</small><div class="scroll"><table>${th(['cliente_id','cidade','segmento',...l.cols.slice(2)])}${t.linhas.map(x=>tr([x[1],x[3],x[4],dia(x[5]),dia(x[6])])).join('')}</table></div>`;
+  }else if(etapa===3){
+    h+=`<p>${l.fat}</p><div class="files">${[n(r.fato[0]),brl(r.fato[1]),n(r.fato[2])].map((v,i)=>`<div class="mud"><b>${v}</b><span>${l.fatk[i]}</span></div>`).join('')}</div><small></small><table>${th(l.bycity)}${r.cidades.map(([c,a,b])=>tr([l.tr[c]||c,brl(a),brl(b)])).join('')}</table>`;
+  }else{
+    h+=`<p>${l.chk}</p><div class="checks">${r.checagens.map((q,i)=>`<div class="${q?'fail':''}"><b>${q?'✕':'✓'}</b>${l.checks[i]}<span>${q}</span></div>`).join('')}</div>`;
+  }
+  const aberto=$('#det details')?.open;
+  $('#det').innerHTML=h+`<details ${aberto?'open':''}><summary>${l.show}</summary><pre>${esc(SIM.codigo[etapa])}</pre></details>`;
+  testarGrafia();
+}
+function fluxo(){
+  const l=L(), r=SIM.casos[caso];
+  $('#flow').innerHTML=l.stages.map(([a,b],i)=>{const s=i<passo?r.estados[i]:i===passo?'rodando':'espera';
+    return `<button class="node ${s}" data-n="${i}" aria-pressed="${i===etapa}"><u>${{ok:'✓',falha:'✕',rodando:'●',espera:i+1}[s]}</u><b>${a}</b><span>${b}</span><em>${l.st[s]}</em></button>`}).join('');
+  $('#msg').textContent=passo>=5?r.mensagem:'…';
+}
+function etlDraw(){
+  const l=L();
+  $('#cases').innerHTML=Object.entries(l.cases).map(([k,v])=>`<button data-c="${k}" aria-pressed="${k===caso}">${v}</button>`).join('');
+  $('#note').textContent=l.note[caso];
+  fluxo();painelEtapa();
+}
+function rodar(){
+  clearTimeout(timer);
+  const r=SIM.casos[caso], final=r.estados.includes('falha')?4:3;
+  passo=quieto?5:0;etapa=quieto?final:0;etlDraw();
+  const avanca=()=>{passo++;etapa=passo<5?passo:final;fluxo();painelEtapa();if(passo<5)timer=setTimeout(avanca,1100)};
+  if(!quieto)timer=setTimeout(avanca,1100);
+}
+$('#cases').addEventListener('click',e=>{const b=e.target.closest('button');if(b){caso=b.dataset.c;rodar()}});
+$('#run').addEventListener('click',rodar);
+$('#flow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;clearTimeout(timer);passo=5;etapa=+b.dataset.n;fluxo();painelEtapa()});
+
+/* ---- estrela ---- */
+function estrela(){
+  const l=L();
+  $('#star').innerHTML=Object.entries(SIM.tabelas).map(([k,t])=>`<button data-t="${k}" aria-pressed="${k===tabela}"><b>${k}</b><span>${l.star[k]}</span><span>${l.total(n(t.total))}</span></button>`).join('');
+  const t=SIM.tabelas[tabela];
+  $('#stab').innerHTML=th(t.colunas)+t.linhas.map(x=>tr(x.map(v=>typeof v==='string'&&/^(1900|9999)-/.test(v)?dia(v):esc(v)))).join('');
+}
+$('#star').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tabela=b.dataset.t;estrela()}});
+
+function draw(){
+  const l=L();
+  document.documentElement.lang=lang==='pt'?'pt-BR':'en';
+  $$('[data-t]:not(#star button)').forEach(e=>{if(typeof l[e.dataset.t]==='string')e.textContent=l[e.dataset.t]});
+  $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  $('.back').href='../?lang='+lang+'#projetos';
+  $('#limits').innerHTML=l.limits.map(x=>`<li>${x}</li>`).join('');
+  mover();etlDraw();estrela();
+}
+$$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('lang',lang)}catch(e){}draw()}));
+addEventListener('resize',mover);
+draw();
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();rodar()}},{threshold:.3}).observe($('#flow'));
+</script>
+</body>
+</html>
