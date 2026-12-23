@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conferência de três fontes · Guilherme Augusto Justino</title>
+<meta name="description" content="Pipeline em Python e SQL que cruza ponto, aprovação e folha. Dados fictícios.">
+<script>
+(()=>{let t;try{t=localStorage.getItem('theme')}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})();
+</script>
+<style>
+:root{--paper:#f6f3ec;--card:#fffdf9;--ink:#16221e;--mute:#5a6a63;--line:#dedbd0;--teal:#0f6b57;--soft:#dcebe4;--amber:#b9791f}
+:root[data-theme=dark]{--paper:#0f1614;--card:#162320;--ink:#ecf0ea;--mute:#9bafa7;--line:#283a35;--teal:#4cc3a0;--soft:#1f3a33;--amber:#e0a955}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.6 "Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 24px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.1;margin:40px 0 14px}
+h2{font-size:26px;margin:52px 0 8px}
+p{color:var(--mute);max-width:62ch}
+a{color:var(--teal)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+nav{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+nav a.back{margin-right:auto;text-decoration:none}
+nav button{background:var(--card);border:1px solid var(--line);border-radius:99px;min-height:36px;padding:0 14px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.cta{display:inline-block;margin-top:20px;border:1px solid var(--teal);border-radius:99px;padding:9px 18px;text-decoration:none}
+.steps{display:flex;gap:8px;margin:18px 0 12px;flex-wrap:wrap}
+.steps button{flex:1 1 140px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:border-color .2s,transform .2s}
+.steps button:hover{transform:translateY(-2px)}
+.steps button[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:var(--soft)}
+.steps b{display:block;font:19px Georgia,serif;font-weight:400}
+.steps span{font-size:13px;color:var(--mute)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-height:230px}
+pre{font:13px/1.8 ui-monospace,Consolas,monospace;overflow-x:auto;margin-top:12px;padding:12px 14px;background:var(--soft);border-radius:8px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:16px;border-top:1px solid var(--line)}
+.nums div{padding:14px 12px 0 0}.nums strong{display:block;font:32px Georgia,serif;font-weight:400}.nums span{color:var(--mute);font-size:13px}
+ul{margin:10px 0 0 18px;color:var(--mute);max-width:62ch}
+footer{margin:64px 0 32px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;gap:20px;flex-wrap:wrap}
+footer span{margin-right:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="back" href="../" data-t="back"></a><button data-lang="pt">PT</button><button data-lang="en">EN</button></nav>
+<main>
+  <h1 data-t="h1"></h1>
+  <p data-t="lead"></p>
+  <a class="cta" href="https://github.com/guilhermeajustino/conferencia-tres-fontes" target="_blank" rel="noopener" data-t="code"></a>
+
+  <h2 data-t="followH"></h2>
+  <p data-t="followP"></p>
+  <div class="steps" id="steps"></div>
+  <div class="stage" aria-live="polite"><p id="sText"></p><pre id="sCode"></pre></div>
+
+  <h2 data-t="resH"></h2>
+  <div class="nums" id="nums"></div>
+
+  <h2 data-t="testH"></h2>
+  <p data-t="testP"></p>
+  <ul id="limits"></ul>
+</main>
+<footer><span data-t="foot"></span><a href="https://www.linkedin.com/in/guilhermejustinosilva" target="_blank" rel="noopener">LinkedIn</a></footer>
+</div>
+<script>
+const D = {"nome": "Tais Guerra", "ponto": 160, "pago": 152, "impacto": -224.0, "fontes": "ponto.csv\n1051,2026-11-20,08:06,17:06,60\n\naprovacoes.csv\nMAT-1051,20/11/2026,8\n\nfolha.csv\n001051;Tais Guerra;NORMAL;152,00;28,00", "bronze": "bronze_ponto\n1051 | 2026-11-20 | 08:06 | 17:06 | 60\n\nbronze_aprovacoes\nMAT-1051 | 20/11/2026 | 8\n\nbronze_folha\n001051 | Tais Guerra | NORMAL | 152,00 | 28,00", "prata": "prata_ponto        matricula | data | horas\n1051 | 2026-11-20 | 8.0\n\nprata_aprovacoes   matricula | data | horas\n1051 | 2026-11-20 | 8.0\n\nprata_folha        matricula | nome | rubrica | horas | valor_hora\n1051 | Tais Guerra | NORMAL | 152.0 | 28.0", "ouro": "ponto     160 h\naprovado  160 h\npago      152 h", "pessoas": 120, "divergencias": 14, "mais": 980.0, "menos": 1090.0};
+const T={
+pt:{back:'← Portfólio',h1:'Três fontes que deveriam dizer a mesma coisa.',lead:'Um pipeline em Python e SQL cruza o relógio de ponto, a aprovação do gestor e a folha, aponta quem não fecha e sugere a causa.',code:'Ver o código no GitHub →',
+followH:'Siga uma pessoa pelo pipeline',followP:`${D.nome} trabalhou no feriado de 20 de novembro. Clique em cada etapa.`,
+steps:[['Fontes','três arquivos'],['Bronze','cópia fiel'],['Prata','limpa'],['Ouro','causa']],
+text:['Cada sistema escreve a matrícula e a data de um jeito.','Os dados entram como texto, sem correção. Se algo der errado, dá para voltar ao original.','Matrícula e tipos padronizados, batidas repetidas removidas e crachás sem cadastro separados.',`O ponto mostra ${D.ponto} h e a folha pagou ${D.pago} h. Há trabalho no feriado e nenhuma rubrica de feriado.`],
+cause:'Causa provável: feriado não pago',impact:'Impacto',resH:'O que saiu do exemplo',nums:['pessoas conferidas','com divergência','pagos a mais','pagos a menos'],
+testH:'Como sei que funciona',testP:'O projeto planta erros nos dados e guarda um gabarito que o pipeline não lê. Os testes exigem que ele aponte exatamente esses casos, em 30 meses sorteados, sem alarme falso em um mês limpo.',
+limits:['O teste cobre os erros que foram simulados, não tudo o que uma folha real pode fazer.','Valor-hora simples, sem adicionais ou impostos.'],foot:'Guilherme Augusto Justino · todos os dados são fictícios',loc:'pt-BR'},
+en:{back:'← Portfolio',h1:'Three sources that should agree.',lead:'A Python and SQL pipeline compares the time clock, the manager approval and payroll, flags who does not add up and suggests the cause.',code:'See the code on GitHub →',
+followH:'Follow one person through the pipeline',followP:`${D.nome} worked on the 20 November holiday. Click each step.`,
+steps:[['Sources','three files'],['Bronze','raw copy'],['Silver','cleaned'],['Gold','cause']],
+text:['Each system writes the employee ID and date its own way.','Data lands as text, with no fixes. If something goes wrong, the original is still there.','IDs and types standardised, repeated punches removed and unknown badges set aside.',`The clock shows ${D.ponto} h and payroll paid ${D.pago} h. There is holiday work and no holiday pay item.`],
+cause:'Likely cause: holiday not paid',impact:'Impact',resH:'What the sample produced',nums:['people checked','with mismatches','overpaid','underpaid'],
+testH:'How I know it works',testP:'The project plants errors in the data and keeps an answer key the pipeline never reads. Tests require it to flag exactly those cases, across 30 random months, with no false alarm on a clean month.',
+limits:['The test covers the simulated errors, not everything a real payroll can do.','Flat hourly rate, no premiums or taxes.'],foot:'Guilherme Augusto Justino · all data is fictitious',loc:'en-US'}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let lang=new URLSearchParams(location.search).get('lang');
+if(!T[lang]){try{lang=localStorage.getItem('lang')}catch(e){}}
+if(!T[lang])lang=navigator.language.startsWith('pt')?'pt':'en';
+let step=0;
+function draw(){
+  const L=T[lang], brl=v=>v.toLocaleString(L.loc,{style:'currency',currency:'BRL',maximumFractionDigits:0});
+  document.documentElement.lang=lang==='pt'?'pt-BR':'en';
+  $$('[data-t]').forEach(e=>e.textContent=L[e.dataset.t]);
+  $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  $('.back').href='../?lang='+lang+'#fechamento';
+  $('#steps').innerHTML=L.steps.map(([a,b],i)=>`<button data-i="${i}" aria-pressed="${i===step}"><b>${a}</b><span>${b}</span></button>`).join('');
+  $('#sText').textContent=L.text[step];
+  $('#sCode').textContent=[D.fontes,D.bronze,D.prata,D.ouro+`\n\n${L.cause}\n${L.impact}: ${brl(D.impacto)}`][step];
+  $('#nums').innerHTML=[D.pessoas,D.divergencias,brl(D.mais),brl(D.menos)].map((v,i)=>`<div><strong>${v}</strong><span>${L.nums[i]}</span></div>`).join('');
+  $('#limits').innerHTML=L.limits.map(x=>`<li>${x}</li>`).join('');
+}
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b){step=+b.dataset.i;draw()}});
+$$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('lang',lang)}catch(e){}draw()}));
+draw();
+</script>
+</body>
+</html>
