@@ -18,45 +18,149 @@ body{background:var(--paper);color:var(--ink);font:15px/1.6 "Segoe UI",-apple-sy
 h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.015em;text-wrap:balance}
 h1{font-size:clamp(32px,5vw,50px);line-height:1.1;margin:40px 0 14px}
 h2{font-size:26px;margin:52px 0 8px}
-p{color:var(--mute);max-width:62ch}
+p,li{color:var(--mute);max-width:62ch}
 a{color:var(--teal)}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:99px;min-height:36px;padding:0 14px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 nav{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-nav a.back{margin-right:auto;text-decoration:none}
-nav button{background:var(--card);border:1px solid var(--line);border-radius:99px;min-height:36px;padding:0 14px}
-nav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+nav a{margin-right:auto;text-decoration:none}
 .cta{display:inline-block;margin-top:20px;border:1px solid var(--teal);border-radius:99px;padding:9px 18px;text-decoration:none}
-.steps{display:flex;gap:8px;margin:18px 0 12px;flex-wrap:wrap}
-.steps button{flex:1 1 140px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:border-color .2s,transform .2s}
-.steps button:hover{transform:translateY(-2px)}
-.steps button[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:var(--soft)}
-.steps b{display:block;font:19px Georgia,serif;font-weight:400}
-.steps span{font-size:13px;color:var(--mute)}
-.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-height:230px}
-pre{font:13px/1.8 ui-monospace,Consolas,monospace;overflow-x:auto;margin-top:12px;padding:12px 14px;background:var(--soft);border-radius:8px}
-.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:16px;border-top:1px solid var(--line)}
-.nums div{padding:14px 12px 0 0}.nums strong{display:block;font:32px Georgia,serif;font-weight:400}.nums span{color:var(--mute);font-size:13px}
-ul{margin:10px 0 0 18px;color:var(--mute);max-width:62ch}
+ul{margin:10px 0 0 18px}
 footer{margin:64px 0 32px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;gap:20px;flex-wrap:wrap}
 footer span{margin-right:auto}
+/* ETL por dentro */
+.etl{--bad:#a63d2a;--badsoft:#f6dbd4}
+:root[data-theme=dark] .etl{--bad:#f08d78;--badsoft:#3d231e}
+.etl h3{font:21px Georgia,serif;font-weight:400;margin-bottom:6px}
+.etl code{font:12.5px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.etl small{display:block;font-size:12px;color:var(--mute);margin:16px 0 6px}
+.etl table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.etl th,.etl td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);font-size:13px}
+.etl th{color:var(--mute);font-weight:600}
+.etl pre{font:12px/1.7 ui-monospace,Consolas,monospace;background:var(--soft);border-radius:8px;padding:10px 12px;overflow-x:auto}
+.etl p.bad{color:var(--bad);margin-top:10px}
+.cases{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.act{display:flex;gap:10px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0 14px}
+.act .run{border-color:var(--teal);color:var(--teal)}
+#note{color:var(--ink)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.flow .node{position:relative;border-radius:14px;padding:12px 6px;text-align:center;display:grid;gap:2px;justify-items:center;align-content:start;transition:border-color .3s,background .3s,transform .2s}
+.node:hover{transform:translateY(-3px)}
+.node u{text-decoration:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);margin-bottom:4px}
+.node b{font:17px Georgia,serif;font-weight:400}
+.node span{font-size:12px;color:var(--mute);line-height:1.35}
+.node em{font-style:normal;font-size:11px;color:var(--mute);margin-top:4px}
+.node[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.node.ok u{background:var(--teal);border-color:var(--teal);color:var(--paper)}
+.node.falha{border-color:var(--bad)}.node.falha u{background:var(--bad);border-color:var(--bad);color:var(--paper)}.node.falha em{color:var(--bad)}
+.node.pulou{opacity:.5}
+.node.manteve u,.node.rodando u{border-color:var(--amber);color:var(--amber)}
+.node.rodando u{animation:pulse .7s infinite alternate}
+@keyframes pulse{to{transform:scale(1.25)}}
+.node:not(:first-child)::before{content:"";position:absolute;left:-19px;top:28px;width:18px;height:2px;background:var(--line)}
+.node.ok:not(:first-child)::before{background:var(--teal)}
+.node.rodando:not(:first-child)::after{content:"";position:absolute;left:-22px;top:25px;width:8px;height:8px;border-radius:50%;background:var(--amber);animation:move .7s linear infinite}
+@keyframes move{to{transform:translateX(18px)}}
+#msg{margin-top:12px;white-space:pre-wrap;min-height:46px;overflow-wrap:anywhere}
+#det{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:4px;min-height:320px}
+#det details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+#det summary{cursor:pointer;color:var(--teal)}
+#det details pre{margin-top:10px}
+.reqs div{display:grid;grid-template-columns:60px 1fr auto;gap:6px 14px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center;margin-top:2px}
+.reqs span{font-size:12.5px;color:var(--mute)}
+.days{display:flex;flex-wrap:wrap;gap:5px}
+.days span{width:34px;height:34px;border-radius:7px;display:grid;place-items:center;font-size:12px;border:1px solid var(--line)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--mute)}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid var(--line);margin-right:5px}
+.etl .novo:is(span,i){background:var(--teal);border-color:var(--teal);color:var(--paper)}
+.etl .revisado:is(span,i){background:var(--amber);border-color:var(--amber);color:var(--paper)}
+.etl .tinha{background:var(--soft)}
+.etl .vazio{border-style:dashed;color:var(--mute)}
+.etl .pedido{background:var(--badsoft)}
+.etl tr.novo td{background:var(--soft);font-weight:600}
+.etl tr.revisado td{color:var(--amber);font-weight:600}
+.flip{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);gap:14px;align-items:center}
+.flip>i{font-style:normal;font-size:24px;color:var(--amber)}
+.gauge{display:grid;grid-template-columns:60px 1fr auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.gauge span{grid-column:2/-1;font-size:12px;color:var(--mute)}
+.gauge em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--teal)}
+.gauge .rail{height:8px;border-radius:8px;background:var(--soft);position:relative}
+.gauge .rail i{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--teal);transition:left .8s}
+.gauge.fail em{color:var(--bad)}.gauge.fail .rail i{background:var(--bad);animation:pulse .7s infinite alternate}.gauge.fail .rail{background:var(--badsoft)}
+.gauge.off{opacity:.5}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.files div{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;display:grid}
+.files div.mud{border:1px solid var(--teal);background:var(--soft)}
+.files span{font-size:12px;color:var(--mute)}
+svg.spark{height:80px;margin:0}
+.spark polyline{fill:none;stroke:var(--teal);stroke-width:2;vector-effect:non-scaling-stroke}
+.spark circle.novo{fill:var(--amber)}.spark circle.revisado{fill:var(--bad)}
+#sim{font-size:12px;margin-top:10px}
+@media(max-width:620px){.flow{grid-template-columns:minmax(0,1fr);gap:8px}.flow .node{grid-template-columns:34px auto 1fr;text-align:left;justify-items:start;align-items:center;gap:8px;padding:8px 12px}.node span{display:none}.node u{margin:0}.node em{justify-self:end;margin:0}.node::before,.node::after{display:none}
+.flip{grid-template-columns:minmax(0,1fr)}.flip>i{transform:rotate(90deg);justify-self:center}.reqs div{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.etl *,.etl *::after{animation:none!important;transition:none!important}}
+
+.funnel div{display:grid;grid-template-columns:minmax(0,11rem) 1fr 3.5rem;gap:10px;align-items:center;padding:4px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.funnel i{display:block;height:12px;border-radius:6px;background:var(--teal);min-width:3px}
+.funnel .fora i{background:var(--amber)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(17px,1fr));gap:4px;margin-top:8px}
+.people i{aspect-ratio:1;border-radius:50%;background:var(--soft);border:1px solid var(--line)}
+.people i{cursor:pointer;transition:transform .15s}
+.people i.x{background:var(--amber);border-color:var(--amber)}
+.people i.sel{transform:scale(1.35);border:2px solid var(--ink)}
+.etl #pinfo{margin-top:10px;color:var(--ink);font-weight:600;min-height:24px}
+.bars div{display:grid;grid-template-columns:minmax(0,12rem) 1fr 2rem;gap:10px;align-items:center;font-size:13px;padding:3px 0}
+.bars i{display:block;height:9px;border-radius:5px;background:var(--amber)}
+.checks div{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.checks b{color:var(--teal)}.checks .fail,.checks .fail b{color:var(--bad)}.checks span{margin-left:auto;font-variant-numeric:tabular-nums}
+.files b{font:24px Georgia,serif;font-weight:400}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.person{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;margin-top:12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal span{border:1px solid var(--line);border-radius:8px;min-height:50px;padding:2px 4px;font-size:10px;color:var(--mute);line-height:1.3;text-align:center}
+.cal span.h{border:0;min-height:0}
+.cal b{display:block;font-size:12px;color:var(--ink);font-weight:600}
+.cal .work{background:var(--soft)}
+.cal .extra{border-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
+.cal .hol{border-color:var(--amber);box-shadow:inset 0 0 0 2px var(--amber)}
+.cal .dif{background:var(--badsoft);border-color:var(--bad)}.cal .dif b{color:var(--bad)}
+.cal .miss{border:1px dashed var(--bad)}
+.tri div{display:grid;grid-template-columns:5.5rem 1fr 3.5rem;gap:10px;align-items:center;font-size:13px;padding:3px 0;font-variant-numeric:tabular-nums}
+.tri i{display:block;height:12px;border-radius:6px;background:var(--teal)}.tri .paid i{background:var(--amber)}
+.person table tr.dup td{background:var(--badsoft);color:var(--bad);font-weight:600}
+.person table tr.none td{border:1px dashed var(--bad);color:var(--bad)}
+.ladder{list-style:none;margin:20px 0 0}
+.ladder li{max-width:none;display:grid;grid-template-columns:22px 1fr;gap:0 10px;padding:8px 10px;border-radius:10px;color:var(--ink);animation:entra .35s both}
+.ladder code{grid-column:2;color:var(--mute)}
+.ladder u{text-decoration:none;color:var(--mute)}
+.ladder li.hit{background:var(--soft);box-shadow:inset 0 0 0 1px var(--teal)}.ladder li.hit u{color:var(--teal);font-weight:700}
+.ladder li.skip{opacity:.45}
+@keyframes entra{from{transform:translateX(-10px)}}
+.etl .verdict{margin-top:14px;font:19px Georgia,serif;color:var(--ink)}
+@media(max-width:620px){.cols{grid-template-columns:minmax(0,1fr)}.cal span{padding:2px 1px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <nav><a class="back" href="../" data-t="back"></a><button data-lang="pt">PT</button><button data-lang="en">EN</button></nav>
-<main>
+<main class="etl">
   <h1 data-t="h1"></h1>
   <p data-t="lead"></p>
   <a class="cta" href="https://github.com/guilhermeajustino/conferencia-tres-fontes" target="_blank" rel="noopener" data-t="code"></a>
 
-  <h2 data-t="followH"></h2>
-  <p data-t="followP"></p>
-  <div class="steps" id="steps"></div>
-  <div class="stage" aria-live="polite"><p id="sText"></p><pre id="sCode"></pre></div>
+  <h2 data-t="pipeH"></h2><p data-t="pipeP"></p>
+  <div class="cases" id="cases"></div>
+  <div class="act"><p id="note"></p><button class="run" id="run" data-t="run"></button></div>
+  <div class="flow" id="flow"></div>
+  <pre id="msg" aria-live="polite"></pre>
+  <div id="det"></div>
+  <p id="sim" data-t="sim"></p>
 
-  <h2 data-t="resH"></h2>
-  <div class="nums" id="nums"></div>
+  <h2 data-t="whoH"></h2><p data-t="whoP"></p>
+  <div class="who" id="who"></div>
+  <div class="person" id="person"></div>
 
   <h2 data-t="testH"></h2>
   <p data-t="testP"></p>
@@ -65,42 +169,142 @@ footer span{margin-right:auto}
 <footer><span data-t="foot"></span><a href="https://www.linkedin.com/in/guilhermejustinosilva" target="_blank" rel="noopener">LinkedIn</a></footer>
 </div>
 <script>
-const D = {"nome": "Tais Guerra", "ponto": 160, "pago": 152, "impacto": -224.0, "fontes": "ponto.csv\n1051,2026-11-20,08:06,17:06,60\n\naprovacoes.csv\nMAT-1051,20/11/2026,8\n\nfolha.csv\n001051;Tais Guerra;NORMAL;152,00;28,00", "bronze": "bronze_ponto\n1051 | 2026-11-20 | 08:06 | 17:06 | 60\n\nbronze_aprovacoes\nMAT-1051 | 20/11/2026 | 8\n\nbronze_folha\n001051 | Tais Guerra | NORMAL | 152,00 | 28,00", "prata": "prata_ponto        matricula | data | horas\n1051 | 2026-11-20 | 8.0\n\nprata_aprovacoes   matricula | data | horas\n1051 | 2026-11-20 | 8.0\n\nprata_folha        matricula | nome | rubrica | horas | valor_hora\n1051 | Tais Guerra | NORMAL | 152.0 | 28.0", "ouro": "ponto     160 h\naprovado  160 h\npago      152 h", "pessoas": 120, "divergencias": 14, "mais": 980.0, "menos": 1090.0};
+const SIM = {"casos":{"normal":{"estados":["ok","ok","ok","ok","ok"],"arquivos":[{"nome":"ponto.csv","linhas":2335,"amostra":["matricula,data,entrada,saida,intervalo_min","1095,2026-11-18,08:01,17:01,60","1060,2026-11-03,08:03,17:03,60"]},{"nome":"aprovacoes.csv","linhas":2309,"amostra":["matricula,data,horas_aprovadas","MAT-1001,03/11/2026,8","MAT-1001,04/11/2026,8"]},{"nome":"folha.csv","linhas":205,"amostra":["matricula;nome;rubrica;horas;valor_hora","001001;Dora Peixoto;NORMAL;144,00;32,00","001001;Dora Peixoto;FERIADO;8,00;32,00"]}],"batidas":{"recebidas":2335,"validas":2307,"quarentena":3,"duplicadas":25},"quarentena":[["9999","2026-11-10","08:00","17:00","matricula sem cadastro"]],"pessoas":[["Dora Peixoto",null],["Flora Rezende",null],["Bento Rezende",null],["Vera Freitas",null],["Otto Peixoto",null],["Helena Peixoto",null],["Kaio Guerra",null],["Nina Nogueira","GESTOR_APROVOU_MENOS"],["Bento Barros",null],["Mauro Nogueira",null],["Dora Peixoto",null],["Flora Lopes",null],["Flora Moraes",null],["Enzo Freitas",null],["Kaio Lopes",null],["Paula Moraes","AJUSTE_MANUAL"],["Helena Nogueira",null],["Saulo Campos","HORA_EXTRA_EM_DOBRO"],["Dora Barros",null],["Dora Almeida",null],["Otto Campos",null],["Bento Campos",null],["Kaio Almeida",null],["Rita Barros",null],["Tais Nogueira",null],["Otto Nogueira",null],["Lara Barros",null],["Vera Peixoto",null],["Igor Moraes",null],["Otto Moraes",null],["Tais Moraes",null],["Bento Freitas","APROVACAO_SEM_PONTO"],["Nina Nogueira",null],["Alice Campos",null],["Helena Esteves",null],["Otto Freitas",null],["Mauro Freitas",null],["Mauro Peixoto",null],["Nina Nogueira",null],["Vera Freitas",null],["Mauro Rezende",null],["Flora Nogueira",null],["Otto Lopes",null],["Caio Esteves",null],["Helena Duarte","GESTOR_APROVOU_MENOS"],["Alice Barros",null],["Paula Lopes",null],["Paula Peixoto",null],["Helena Guerra",null],["Bento Duarte",null],["Tais Guerra","FERIADO_NAO_PAGO"],["Mauro Rezende",null],["Mauro Nogueira",null],["Igor Guerra",null],["Caio Peixoto",null],["Helena Campos",null],["Lara Campos",null],["Dora Nogueira",null],["Gael Barros","AJUSTE_MANUAL"],["Vera Barros",null],["Rita Peixoto",null],["Otto Guerra",null],["Paula Duarte",null],["Igor Moraes",null],["Saulo Duarte",null],["Helena Guerra",null],["Gael Freitas",null],["Paula Esteves",null],["Gael Esteves",null],["Bento Almeida",null],["Paula Barros",null],["Helena Barros","PLANTAO_NAO_PAGO"],["Rita Guerra",null],["Tais Nogueira",null],["Gael Esteves",null],["Julia Rezende",null],["Tais Peixoto",null],["Enzo Barros",null],["Bento Guerra",null],["Tais Nogueira","APROVACAO_SEM_PONTO"],["Flora Lopes",null],["Paula Barros",null],["Kaio Esteves",null],["Otto Rezende",null],["Dora Peixoto",null],["Paula Lopes",null],["Enzo Barros",null],["Igor Almeida",null],["Enzo Lopes",null],["Kaio Duarte",null],["Paula Rezende","FERIADO_NAO_PAGO"],["Paula Almeida",null],["Otto Barros",null],["Enzo Barros","FALTA_NAO_DESCONTADA"],["Caio Freitas",null],["Saulo Almeida",null],["Lara Guerra","PLANTAO_NAO_PAGO"],["Alice Lopes",null],["Tais Esteves",null],["Paula Barros",null],["Alice Peixoto",null],["Enzo Peixoto",null],["Tais Freitas",null],["Julia Rezende",null],["Mauro Moraes",null],["Kaio Nogueira",null],["Nina Barros",null],["Lara Peixoto",null],["Paula Nogueira",null],["Otto Duarte",null],["Alice Almeida",null],["Enzo Campos",null],["Nina Moraes",null],["Dora Lopes",null],["Dora Lopes","FALTA_NAO_DESCONTADA"],["Kaio Guerra",null],["Dora Peixoto",null],["Kaio Lopes",null],["Enzo Peixoto",null],["Saulo Moraes","HORA_EXTRA_EM_DOBRO"]],"checagens":[0,0,0,0,0,0],"maiores":[["Tais Guerra","FERIADO_NAO_PAGO",-224.0],["Paula Rezende","FERIADO_NAO_PAGO",-224.0],["Enzo Barros","FALTA_NAO_DESCONTADA",224.0],["Dora Lopes","FALTA_NAO_DESCONTADA",224.0],["Helena Barros","PLANTAO_NAO_PAGO",-192.0]],"mais":980.0,"menos":1090.0,"mensagem":"120 pessoas conferidas, 14 divergências. Veja output/relatorio.md"},"semerro":{"estados":["ok","ok","ok","ok","ok"],"arquivos":[{"nome":"ponto.csv","linhas":2335,"amostra":["matricula,data,entrada,saida,intervalo_min","1117,2026-11-12,07:54,16:54,60","1088,2026-11-19,07:55,16:55,60"]},{"nome":"aprovacoes.csv","linhas":2307,"amostra":["matricula,data,horas_aprovadas","MAT-1001,03/11/2026,8","MAT-1001,04/11/2026,8"]},{"nome":"folha.csv","linhas":207,"amostra":["matricula;nome;rubrica;horas;valor_hora","001001;Dora Peixoto;NORMAL;144,00;32,00","001001;Dora Peixoto;FERIADO;8,00;32,00"]}],"batidas":{"recebidas":2335,"validas":2307,"quarentena":3,"duplicadas":25},"quarentena":[["9999","2026-11-10","08:00","17:00","matricula sem cadastro"]],"pessoas":[["Dora Peixoto",null],["Flora Rezende",null],["Bento Rezende",null],["Vera Freitas",null],["Otto Peixoto",null],["Helena Peixoto",null],["Kaio Guerra",null],["Nina Nogueira",null],["Bento Barros",null],["Mauro Nogueira",null],["Dora Peixoto",null],["Flora Lopes",null],["Flora Moraes",null],["Enzo Freitas",null],["Kaio Lopes",null],["Paula Moraes",null],["Helena Nogueira",null],["Saulo Campos",null],["Dora Barros",null],["Dora Almeida",null],["Otto Campos",null],["Bento Campos",null],["Kaio Almeida",null],["Rita Barros",null],["Tais Nogueira",null],["Otto Nogueira",null],["Lara Barros",null],["Vera Peixoto",null],["Igor Moraes",null],["Otto Moraes",null],["Tais Moraes",null],["Bento Freitas",null],["Nina Nogueira",null],["Alice Campos",null],["Helena Esteves",null],["Otto Freitas",null],["Mauro Freitas",null],["Mauro Peixoto",null],["Nina Nogueira",null],["Vera Freitas",null],["Mauro Rezende",null],["Flora Nogueira",null],["Otto Lopes",null],["Caio Esteves",null],["Helena Duarte",null],["Alice Barros",null],["Paula Lopes",null],["Paula Peixoto",null],["Helena Guerra",null],["Bento Duarte",null],["Tais Guerra",null],["Mauro Rezende",null],["Mauro Nogueira",null],["Igor Guerra",null],["Caio Peixoto",null],["Helena Campos",null],["Lara Campos",null],["Dora Nogueira",null],["Gael Barros",null],["Vera Barros",null],["Rita Peixoto",null],["Otto Guerra",null],["Paula Duarte",null],["Igor Moraes",null],["Saulo Duarte",null],["Helena Guerra",null],["Gael Freitas",null],["Paula Esteves",null],["Gael Esteves",null],["Bento Almeida",null],["Paula Barros",null],["Helena Barros",null],["Rita Guerra",null],["Tais Nogueira",null],["Gael Esteves",null],["Julia Rezende",null],["Tais Peixoto",null],["Enzo Barros",null],["Bento Guerra",null],["Tais Nogueira",null],["Flora Lopes",null],["Paula Barros",null],["Kaio Esteves",null],["Otto Rezende",null],["Dora Peixoto",null],["Paula Lopes",null],["Enzo Barros",null],["Igor Almeida",null],["Enzo Lopes",null],["Kaio Duarte",null],["Paula Rezende",null],["Paula Almeida",null],["Otto Barros",null],["Enzo Barros",null],["Caio Freitas",null],["Saulo Almeida",null],["Lara Guerra",null],["Alice Lopes",null],["Tais Esteves",null],["Paula Barros",null],["Alice Peixoto",null],["Enzo Peixoto",null],["Tais Freitas",null],["Julia Rezende",null],["Mauro Moraes",null],["Kaio Nogueira",null],["Nina Barros",null],["Lara Peixoto",null],["Paula Nogueira",null],["Otto Duarte",null],["Alice Almeida",null],["Enzo Campos",null],["Nina Moraes",null],["Dora Lopes",null],["Dora Lopes",null],["Kaio Guerra",null],["Dora Peixoto",null],["Kaio Lopes",null],["Enzo Peixoto",null],["Saulo Moraes",null]],"checagens":[0,0,0,0,0,0],"maiores":[],"mais":0,"menos":0,"mensagem":"120 pessoas conferidas, 0 divergências. Veja output/relatorio.md"},"reenvio":{"estados":["ok","ok","ok","ok","ok"],"arquivos":[{"nome":"ponto.csv","linhas":4670,"amostra":["matricula,data,entrada,saida,intervalo_min","1095,2026-11-18,08:01,17:01,60","1060,2026-11-03,08:03,17:03,60"]},{"nome":"aprovacoes.csv","linhas":2309,"amostra":["matricula,data,horas_aprovadas","MAT-1001,03/11/2026,8","MAT-1001,04/11/2026,8"]},{"nome":"folha.csv","linhas":205,"amostra":["matricula;nome;rubrica;horas;valor_hora","001001;Dora Peixoto;NORMAL;144,00;32,00","001001;Dora Peixoto;FERIADO;8,00;32,00"]}],"batidas":{"recebidas":4670,"validas":2307,"quarentena":6,"duplicadas":2357},"quarentena":[["9999","2026-11-10","08:00","17:00","matricula sem cadastro"]],"pessoas":[["Dora Peixoto",null],["Flora Rezende",null],["Bento Rezende",null],["Vera Freitas",null],["Otto Peixoto",null],["Helena Peixoto",null],["Kaio Guerra",null],["Nina Nogueira","GESTOR_APROVOU_MENOS"],["Bento Barros",null],["Mauro Nogueira",null],["Dora Peixoto",null],["Flora Lopes",null],["Flora Moraes",null],["Enzo Freitas",null],["Kaio Lopes",null],["Paula Moraes","AJUSTE_MANUAL"],["Helena Nogueira",null],["Saulo Campos","HORA_EXTRA_EM_DOBRO"],["Dora Barros",null],["Dora Almeida",null],["Otto Campos",null],["Bento Campos",null],["Kaio Almeida",null],["Rita Barros",null],["Tais Nogueira",null],["Otto Nogueira",null],["Lara Barros",null],["Vera Peixoto",null],["Igor Moraes",null],["Otto Moraes",null],["Tais Moraes",null],["Bento Freitas","APROVACAO_SEM_PONTO"],["Nina Nogueira",null],["Alice Campos",null],["Helena Esteves",null],["Otto Freitas",null],["Mauro Freitas",null],["Mauro Peixoto",null],["Nina Nogueira",null],["Vera Freitas",null],["Mauro Rezende",null],["Flora Nogueira",null],["Otto Lopes",null],["Caio Esteves",null],["Helena Duarte","GESTOR_APROVOU_MENOS"],["Alice Barros",null],["Paula Lopes",null],["Paula Peixoto",null],["Helena Guerra",null],["Bento Duarte",null],["Tais Guerra","FERIADO_NAO_PAGO"],["Mauro Rezende",null],["Mauro Nogueira",null],["Igor Guerra",null],["Caio Peixoto",null],["Helena Campos",null],["Lara Campos",null],["Dora Nogueira",null],["Gael Barros","AJUSTE_MANUAL"],["Vera Barros",null],["Rita Peixoto",null],["Otto Guerra",null],["Paula Duarte",null],["Igor Moraes",null],["Saulo Duarte",null],["Helena Guerra",null],["Gael Freitas",null],["Paula Esteves",null],["Gael Esteves",null],["Bento Almeida",null],["Paula Barros",null],["Helena Barros","PLANTAO_NAO_PAGO"],["Rita Guerra",null],["Tais Nogueira",null],["Gael Esteves",null],["Julia Rezende",null],["Tais Peixoto",null],["Enzo Barros",null],["Bento Guerra",null],["Tais Nogueira","APROVACAO_SEM_PONTO"],["Flora Lopes",null],["Paula Barros",null],["Kaio Esteves",null],["Otto Rezende",null],["Dora Peixoto",null],["Paula Lopes",null],["Enzo Barros",null],["Igor Almeida",null],["Enzo Lopes",null],["Kaio Duarte",null],["Paula Rezende","FERIADO_NAO_PAGO"],["Paula Almeida",null],["Otto Barros",null],["Enzo Barros","FALTA_NAO_DESCONTADA"],["Caio Freitas",null],["Saulo Almeida",null],["Lara Guerra","PLANTAO_NAO_PAGO"],["Alice Lopes",null],["Tais Esteves",null],["Paula Barros",null],["Alice Peixoto",null],["Enzo Peixoto",null],["Tais Freitas",null],["Julia Rezende",null],["Mauro Moraes",null],["Kaio Nogueira",null],["Nina Barros",null],["Lara Peixoto",null],["Paula Nogueira",null],["Otto Duarte",null],["Alice Almeida",null],["Enzo Campos",null],["Nina Moraes",null],["Dora Lopes",null],["Dora Lopes","FALTA_NAO_DESCONTADA"],["Kaio Guerra",null],["Dora Peixoto",null],["Kaio Lopes",null],["Enzo Peixoto",null],["Saulo Moraes","HORA_EXTRA_EM_DOBRO"]],"checagens":[0,0,0,0,0,0],"maiores":[["Tais Guerra","FERIADO_NAO_PAGO",-224.0],["Paula Rezende","FERIADO_NAO_PAGO",-224.0],["Enzo Barros","FALTA_NAO_DESCONTADA",224.0],["Dora Lopes","FALTA_NAO_DESCONTADA",224.0],["Helena Barros","PLANTAO_NAO_PAGO",-192.0]],"mais":980.0,"menos":1090.0,"mensagem":"120 pessoas conferidas, 14 divergências. Veja output/relatorio.md"},"cracha":{"estados":["ok","ok","ok","ok","ok"],"arquivos":[{"nome":"ponto.csv","linhas":2535,"amostra":["matricula,data,entrada,saida,intervalo_min","1095,2026-11-18,08:01,17:01,60","1060,2026-11-03,08:03,17:03,60"]},{"nome":"aprovacoes.csv","linhas":2309,"amostra":["matricula,data,horas_aprovadas","MAT-1001,03/11/2026,8","MAT-1001,04/11/2026,8"]},{"nome":"folha.csv","linhas":205,"amostra":["matricula;nome;rubrica;horas;valor_hora","001001;Dora Peixoto;NORMAL;144,00;32,00","001001;Dora Peixoto;FERIADO;8,00;32,00"]}],"batidas":{"recebidas":2535,"validas":2307,"quarentena":203,"duplicadas":25},"quarentena":[["9999","2026-11-01","08:00","17:00","matricula sem cadastro"],["9999","2026-11-02","08:00","17:00","matricula sem cadastro"],["9999","2026-11-03","08:00","17:00","matricula sem cadastro"]],"pessoas":[["Dora Peixoto",null],["Flora Rezende",null],["Bento Rezende",null],["Vera Freitas",null],["Otto Peixoto",null],["Helena Peixoto",null],["Kaio Guerra",null],["Nina Nogueira","GESTOR_APROVOU_MENOS"],["Bento Barros",null],["Mauro Nogueira",null],["Dora Peixoto",null],["Flora Lopes",null],["Flora Moraes",null],["Enzo Freitas",null],["Kaio Lopes",null],["Paula Moraes","AJUSTE_MANUAL"],["Helena Nogueira",null],["Saulo Campos","HORA_EXTRA_EM_DOBRO"],["Dora Barros",null],["Dora Almeida",null],["Otto Campos",null],["Bento Campos",null],["Kaio Almeida",null],["Rita Barros",null],["Tais Nogueira",null],["Otto Nogueira",null],["Lara Barros",null],["Vera Peixoto",null],["Igor Moraes",null],["Otto Moraes",null],["Tais Moraes",null],["Bento Freitas","APROVACAO_SEM_PONTO"],["Nina Nogueira",null],["Alice Campos",null],["Helena Esteves",null],["Otto Freitas",null],["Mauro Freitas",null],["Mauro Peixoto",null],["Nina Nogueira",null],["Vera Freitas",null],["Mauro Rezende",null],["Flora Nogueira",null],["Otto Lopes",null],["Caio Esteves",null],["Helena Duarte","GESTOR_APROVOU_MENOS"],["Alice Barros",null],["Paula Lopes",null],["Paula Peixoto",null],["Helena Guerra",null],["Bento Duarte",null],["Tais Guerra","FERIADO_NAO_PAGO"],["Mauro Rezende",null],["Mauro Nogueira",null],["Igor Guerra",null],["Caio Peixoto",null],["Helena Campos",null],["Lara Campos",null],["Dora Nogueira",null],["Gael Barros","AJUSTE_MANUAL"],["Vera Barros",null],["Rita Peixoto",null],["Otto Guerra",null],["Paula Duarte",null],["Igor Moraes",null],["Saulo Duarte",null],["Helena Guerra",null],["Gael Freitas",null],["Paula Esteves",null],["Gael Esteves",null],["Bento Almeida",null],["Paula Barros",null],["Helena Barros","PLANTAO_NAO_PAGO"],["Rita Guerra",null],["Tais Nogueira",null],["Gael Esteves",null],["Julia Rezende",null],["Tais Peixoto",null],["Enzo Barros",null],["Bento Guerra",null],["Tais Nogueira","APROVACAO_SEM_PONTO"],["Flora Lopes",null],["Paula Barros",null],["Kaio Esteves",null],["Otto Rezende",null],["Dora Peixoto",null],["Paula Lopes",null],["Enzo Barros",null],["Igor Almeida",null],["Enzo Lopes",null],["Kaio Duarte",null],["Paula Rezende","FERIADO_NAO_PAGO"],["Paula Almeida",null],["Otto Barros",null],["Enzo Barros","FALTA_NAO_DESCONTADA"],["Caio Freitas",null],["Saulo Almeida",null],["Lara Guerra","PLANTAO_NAO_PAGO"],["Alice Lopes",null],["Tais Esteves",null],["Paula Barros",null],["Alice Peixoto",null],["Enzo Peixoto",null],["Tais Freitas",null],["Julia Rezende",null],["Mauro Moraes",null],["Kaio Nogueira",null],["Nina Barros",null],["Lara Peixoto",null],["Paula Nogueira",null],["Otto Duarte",null],["Alice Almeida",null],["Enzo Campos",null],["Nina Moraes",null],["Dora Lopes",null],["Dora Lopes","FALTA_NAO_DESCONTADA"],["Kaio Guerra",null],["Dora Peixoto",null],["Kaio Lopes",null],["Enzo Peixoto",null],["Saulo Moraes","HORA_EXTRA_EM_DOBRO"]],"checagens":[0,0,0,0,0,0],"maiores":[["Tais Guerra","FERIADO_NAO_PAGO",-224.0],["Paula Rezende","FERIADO_NAO_PAGO",-224.0],["Enzo Barros","FALTA_NAO_DESCONTADA",224.0],["Dora Lopes","FALTA_NAO_DESCONTADA",224.0],["Helena Barros","PLANTAO_NAO_PAGO",-192.0]],"mais":980.0,"menos":1090.0,"mensagem":"120 pessoas conferidas, 14 divergências. Veja output/relatorio.md"},"impossivel":{"estados":["ok","ok","ok","falha","manteve"],"arquivos":[{"nome":"ponto.csv","linhas":2335,"amostra":["matricula,data,entrada,saida,intervalo_min","1095,2026-11-18,08:01,17:01,60","1060,2026-11-03,08:03,17:03,60"]},{"nome":"aprovacoes.csv","linhas":2310,"amostra":["matricula,data,horas_aprovadas","MAT-1001,03/11/2026,8","MAT-1001,04/11/2026,8"]},{"nome":"folha.csv","linhas":205,"amostra":["matricula;nome;rubrica;horas;valor_hora","001001;Dora Peixoto;NORMAL;144,00;32,00","001001;Dora Peixoto;FERIADO;8,00;32,00"]}],"batidas":{"recebidas":2335,"validas":2307,"quarentena":3,"duplicadas":25},"quarentena":[["9999","2026-11-10","08:00","17:00","matricula sem cadastro"]],"pessoas":[["Dora Peixoto",null],["Flora Rezende",null],["Bento Rezende",null],["Vera Freitas",null],["Otto Peixoto",null],["Helena Peixoto",null],["Kaio Guerra",null],["Nina Nogueira","GESTOR_APROVOU_MENOS"],["Bento Barros",null],["Mauro Nogueira",null],["Dora Peixoto",null],["Flora Lopes",null],["Flora Moraes",null],["Enzo Freitas",null],["Kaio Lopes",null],["Paula Moraes","AJUSTE_MANUAL"],["Helena Nogueira",null],["Saulo Campos","HORA_EXTRA_EM_DOBRO"],["Dora Barros",null],["Dora Almeida",null],["Otto Campos",null],["Bento Campos",null],["Kaio Almeida",null],["Rita Barros",null],["Tais Nogueira",null],["Otto Nogueira",null],["Lara Barros",null],["Vera Peixoto",null],["Igor Moraes",null],["Otto Moraes",null],["Tais Moraes",null],["Bento Freitas","APROVACAO_SEM_PONTO"],["Nina Nogueira",null],["Alice Campos",null],["Helena Esteves",null],["Otto Freitas",null],["Mauro Freitas",null],["Mauro Peixoto",null],["Nina Nogueira",null],["Vera Freitas",null],["Mauro Rezende",null],["Flora Nogueira",null],["Otto Lopes",null],["Caio Esteves",null],["Helena Duarte","GESTOR_APROVOU_MENOS"],["Alice Barros",null],["Paula Lopes",null],["Paula Peixoto",null],["Helena Guerra",null],["Bento Duarte",null],["Tais Guerra","FERIADO_NAO_PAGO"],["Mauro Rezende",null],["Mauro Nogueira",null],["Igor Guerra",null],["Caio Peixoto",null],["Helena Campos",null],["Lara Campos",null],["Dora Nogueira",null],["Gael Barros","AJUSTE_MANUAL"],["Vera Barros",null],["Rita Peixoto",null],["Otto Guerra",null],["Paula Duarte",null],["Igor Moraes",null],["Saulo Duarte",null],["Helena Guerra",null],["Gael Freitas",null],["Paula Esteves",null],["Gael Esteves",null],["Bento Almeida",null],["Paula Barros",null],["Helena Barros","PLANTAO_NAO_PAGO"],["Rita Guerra",null],["Tais Nogueira",null],["Gael Esteves",null],["Julia Rezende",null],["Tais Peixoto",null],["Enzo Barros",null],["Bento Guerra",null],["Tais Nogueira","APROVACAO_SEM_PONTO"],["Flora Lopes",null],["Paula Barros",null],["Kaio Esteves",null],["Otto Rezende",null],["Dora Peixoto",null],["Paula Lopes",null],["Enzo Barros",null],["Igor Almeida",null],["Enzo Lopes",null],["Kaio Duarte",null],["Paula Rezende","FERIADO_NAO_PAGO"],["Paula Almeida",null],["Otto Barros",null],["Enzo Barros","FALTA_NAO_DESCONTADA"],["Caio Freitas",null],["Saulo Almeida",null],["Lara Guerra","PLANTAO_NAO_PAGO"],["Alice Lopes",null],["Tais Esteves",null],["Paula Barros",null],["Alice Peixoto",null],["Enzo Peixoto",null],["Tais Freitas",null],["Julia Rezende",null],["Mauro Moraes",null],["Kaio Nogueira",null],["Nina Barros",null],["Lara Peixoto",null],["Paula Nogueira",null],["Otto Duarte",null],["Alice Almeida",null],["Enzo Campos",null],["Nina Moraes",null],["Dora Lopes",null],["Dora Lopes","FALTA_NAO_DESCONTADA"],["Kaio Guerra",null],["Dora Peixoto",null],["Kaio Lopes",null],["Enzo Peixoto",null],["Saulo Moraes","HORA_EXTRA_EM_DOBRO"]],"checagens":[0,1,0,0,0,0],"maiores":[["Tais Guerra","FERIADO_NAO_PAGO",-224.0],["Paula Rezende","FERIADO_NAO_PAGO",-224.0],["Enzo Barros","FALTA_NAO_DESCONTADA",224.0],["Dora Lopes","FALTA_NAO_DESCONTADA",224.0],["Helena Barros","PLANTAO_NAO_PAGO",-192.0]],"mais":980.0,"menos":1090.0,"mensagem":"checagens reprovadas: {'aprovacao de quem nao esta na folha': 1}"}},"regras":[{"causa":"HORA_EXTRA_EM_DOBRO","sql":"repetido > 0"},{"causa":"APROVACAO_SEM_PONTO","sql":"sem_ponto > 0"},{"causa":"GESTOR_APROVOU_MENOS","sql":"cortado > 0.25"},{"causa":"PLANTAO_NAO_PAGO","sql":"sabado > 0 AND pago_plantao = 0"},{"causa":"FERIADO_NAO_PAGO","sql":"feriado > 0 AND pago_feriado = 0"},{"causa":"FALTA_NAO_DESCONTADA","sql":"faltas > 0 AND pago - aprovado = 8 * faltas"},{"causa":"AJUSTE_MANUAL","sql":"abs(pago - aprovado) > 0.25"}],"pessoas":[{"causa":"HORA_EXTRA_EM_DOBRO","matricula":1018,"nome":"Saulo Campos","ponto":146.0,"aprovado":146.0,"pago":148.0,"impacto":64.0,"dias":[[0,0],[0,0],[8.0,8.0],[8.0,8.0],[10.0,10.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0]],"folha":[["NORMAL",144.0],["EXTRA",2.0],["EXTRA",2.0]],"bate":0},{"causa":"APROVACAO_SEM_PONTO","matricula":1032,"nome":"Bento Freitas","ponto":144.0,"aprovado":152.0,"pago":152.0,"impacto":168.0,"dias":[[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[0.0,8.0],[8.0,8.0],[0,0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0]],"folha":[["NORMAL",152.0]],"bate":1},{"causa":"GESTOR_APROVOU_MENOS","matricula":1008,"nome":"Nina Nogueira","ponto":157.0,"aprovado":153.0,"pago":153.0,"impacto":-112.0,"dias":[[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[9.0,9.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[9.0,9.0],[0,0],[0,0],[0,0],[8.0,8.0],[9.0,9.0],[10.0,10.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,4.0]],"folha":[["NORMAL",148.0],["EXTRA",5.0]],"bate":2},{"causa":"PLANTAO_NAO_PAGO","matricula":1072,"nome":"Helena Barros","ponto":158.0,"aprovado":158.0,"pago":152.0,"impacto":-192.0,"dias":[[0,0],[0,0],[8.0,8.0],[0,0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[6.0,6.0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0]],"folha":[["NORMAL",144.0],["FERIADO",8.0]],"bate":3},{"causa":"FERIADO_NAO_PAGO","matricula":1051,"nome":"Tais Guerra","ponto":160.0,"aprovado":160.0,"pago":152.0,"impacto":-224.0,"dias":[[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0]],"folha":[["NORMAL",152.0]],"bate":4},{"causa":"FALTA_NAO_DESCONTADA","matricula":1094,"nome":"Enzo Barros","ponto":144.0,"aprovado":144.0,"pago":152.0,"impacto":224.0,"dias":[[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0]],"folha":[["NORMAL",152.0]],"bate":5},{"causa":"AJUSTE_MANUAL","matricula":1016,"nome":"Paula Moraes","ponto":165.0,"aprovado":165.0,"pago":169.0,"impacto":84.0,"dias":[[0,0],[0,0],[8.0,8.0],[10.0,10.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[9.0,9.0],[8.0,8.0],[0,0],[0,0],[9.0,9.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[0,0],[0,0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[8.0,8.0],[9.0,9.0],[0,0],[0,0],[8.0,8.0]],"folha":[["NORMAL",156.0],["EXTRA",5.0],["FERIADO",8.0]],"bate":6}],"feriados":[2,20],"codigo":["-- Bronze: copia fiel das fontes, tudo como texto. Nada e corrigido aqui.\nCREATE OR REPLACE TABLE bronze_ponto AS\n  SELECT * FROM read_csv('{raw}/ponto.csv', header = true, all_varchar = true);\nCREATE OR REPLACE TABLE bronze_aprovacoes AS\n  SELECT * FROM read_csv('{raw}/aprovacoes.csv', header = true, all_varchar = true);\nCREATE OR REPLACE TABLE bronze_folha AS\n  SELECT * FROM read_csv('{raw}/folha.csv', header = true, delim = ';', all_varchar = true);\nCREATE OR REPLACE TABLE bronze_feriados AS\n  SELECT * FROM read_csv('{raw}/feriados.csv', header = true, all_varchar = true);","-- Prata: tipos certos, matricula padronizada, duplicidade tecnica removida, lixo em quarentena.\n\n-- A folha define quem existe no cadastro. Linhas repetidas NAO sao removidas: podem ser pagamento em dobro.\nCREATE OR REPLACE TABLE prata_folha AS\n  SELECT CAST(matricula AS INTEGER) AS matricula, nome, rubrica,\n         CAST(replace(horas, ',', '.') AS DOUBLE)      AS horas,\n         CAST(replace(valor_hora, ',', '.') AS DOUBLE) AS valor_hora\n  FROM bronze_folha;\n\nCREATE OR REPLACE TABLE prata_pessoas AS\n  SELECT matricula, any_value(nome) AS nome, max(valor_hora) AS valor_hora\n  FROM prata_folha GROUP BY matricula;\n\nCREATE OR REPLACE TABLE quarentena_ponto AS\n  SELECT *, 'matricula sem cadastro' AS motivo\n  FROM bronze_ponto\n  WHERE CAST(matricula AS INTEGER) NOT IN (SELECT matricula FROM prata_pessoas);\n\n-- O relogio reenvia batidas: linhas identicas contam uma vez.\nCREATE OR REPLACE TABLE prata_ponto AS\n  SELECT matricula, data,\n         (date_diff('minute', data + entrada, data + saida) - intervalo_min) / 60.0 AS horas\n  FROM (\n    SELECT DISTINCT CAST(matricula AS INTEGER) AS matricula, CAST(data AS DATE) AS data,\n           CAST(entrada AS TIME) AS entrada, CAST(saida AS TIME) AS saida,\n           CAST(intervalo_min AS INTEGER) AS intervalo_min\n    FROM bronze_ponto\n  )\n  WHERE matricula IN (SELECT matricula FROM prata_pessoas);\n\nCREATE OR REPLACE TABLE prata_aprovacoes AS\n  SELECT CAST(replace(matricula, 'MAT-', '') AS INTEGER) AS matricula,\n         CAST(strptime(data, '%d/%m/%Y') AS DATE)         AS data,\n         CAST(horas_aprovadas AS DOUBLE)                  AS horas\n  FROM bronze_aprovacoes;\n\nCREATE OR REPLACE TABLE prata_feriados AS\n  SELECT CAST(data AS DATE) AS data, nome FROM bronze_feriados;","-- Ouro: uma linha por pessoa, com as tres fontes lado a lado e a causa provavel.\n\nCREATE OR REPLACE TABLE ouro_dias AS\n  SELECT coalesce(p.matricula, a.matricula) AS matricula,\n         coalesce(p.data, a.data)           AS data,\n         coalesce(p.horas, 0)               AS ponto,\n         coalesce(a.horas, 0)               AS aprovado\n  FROM (SELECT matricula, data, sum(horas) AS horas FROM prata_ponto GROUP BY ALL) p\n  FULL JOIN (SELECT matricula, data, sum(horas) AS horas FROM prata_aprovacoes GROUP BY ALL) a\n    ON a.matricula = p.matricula AND a.data = p.data;\n\n-- Dias uteis do mes de referencia, para enxergar faltas (dia util sem ponto).\nCREATE OR REPLACE TABLE ouro_dias_uteis AS\n  SELECT CAST(d AS DATE) AS data\n  FROM range(\n         (SELECT date_trunc('month', min(data)) FROM prata_ponto),\n         (SELECT date_trunc('month', min(data)) + INTERVAL 1 MONTH FROM prata_ponto),\n         INTERVAL 1 DAY) t(d)\n  WHERE isodow(d) <= 5 AND CAST(d AS DATE) NOT IN (SELECT data FROM prata_feriados);\n\nCREATE OR REPLACE TABLE ouro_conferencia AS\nWITH horas AS (\n  SELECT matricula,\n         sum(ponto)                                                   AS ponto,\n         sum(aprovado)                                                AS aprovado,\n         sum(aprovado) FILTER (WHERE ponto = 0)                       AS aprovado_sem_ponto,\n         sum(greatest(ponto - aprovado, 0))                           AS cortado_pelo_gestor,\n         sum(ponto) FILTER (WHERE isodow(data) = 6)                   AS sabado,\n         sum(ponto) FILTER (WHERE data IN (SELECT data FROM prata_feriados)) AS feriado\n  FROM ouro_dias GROUP BY matricula\n),\npago AS (\n  SELECT matricula,\n         sum(horas)                                  AS pago,\n         sum(horas) FILTER (WHERE rubrica = 'PLANTAO') AS pago_plantao,\n         sum(horas) FILTER (WHERE rubrica = 'FERIADO') AS pago_feriado\n  FROM prata_folha GROUP BY matricula\n),\nrepetido AS (\n  SELECT matricula, sum((n - 1) * horas) AS horas_repetidas\n  FROM (SELECT matricula, rubrica, horas, count(*) AS n FROM prata_folha GROUP BY ALL HAVING count(*) > 1)\n  GROUP BY matricula\n),\nfaltas AS (\n  SELECT p.matricula, count(*) AS dias_de_falta\n  FROM prata_pessoas p CROSS JOIN ouro_dias_uteis u\n  WHERE NOT EXISTS (SELECT 1 FROM prata_ponto x WHERE x.matricula = p.matricula AND x.data = u.data)\n  GROUP BY p.matricula\n),\nbase AS (\n  SELECT p.matricula, p.nome, p.valor_hora, h.ponto, h.aprovado, g.pago,\n         coalesce(r.horas_repetidas, 0)    AS repetido,\n         coalesce(h.aprovado_sem_ponto, 0) AS sem_ponto,\n         h.cortado_pelo_gestor             AS cortado,\n         coalesce(h.sabado, 0)             AS sabado,\n         coalesce(h.feriado, 0)            AS feriado,\n         coalesce(g.pago_plantao, 0)       AS pago_plantao,\n         coalesce(g.pago_feriado, 0)       AS pago_feriado,\n         coalesce(f.dias_de_falta, 0)      AS faltas\n  FROM prata_pessoas p\n  JOIN horas h    USING (matricula)\n  JOIN pago g     USING (matricula)\n  LEFT JOIN repetido r USING (matricula)\n  LEFT JOIN faltas f   USING (matricula)\n)\n-- A ordem das regras importa: da explicacao mais especifica para a mais generica.\nSELECT matricula, nome, ponto, aprovado, pago,\n       CASE\n         WHEN repetido > 0                                   THEN 'HORA_EXTRA_EM_DOBRO'\n         WHEN sem_ponto > 0                                  THEN 'APROVACAO_SEM_PONTO'\n         WHEN cortado > {tolerancia}                         THEN 'GESTOR_APROVOU_MENOS'\n         WHEN sabado > 0 AND pago_plantao = 0                THEN 'PLANTAO_NAO_PAGO'\n         WHEN feriado > 0 AND pago_feriado = 0               THEN 'FERIADO_NAO_PAGO'\n         WHEN faltas > 0 AND pago - aprovado = 8 * faltas    THEN 'FALTA_NAO_DESCONTADA'\n         WHEN abs(pago - aprovado) > {tolerancia}            THEN 'AJUSTE_MANUAL'\n       END AS causa,\n       round((pago - ponto) * valor_hora, 2) AS impacto\nFROM base;","CHECAGENS = {\n    \"folha sem pessoa fora do ponto\": \"SELECT count(*) FROM prata_pessoas WHERE matricula NOT IN (SELECT matricula FROM prata_ponto)\",\n    \"aprovacao de quem nao esta na folha\": \"SELECT count(*) FROM prata_aprovacoes WHERE matricula NOT IN (SELECT matricula FROM prata_pessoas)\",\n    \"batida com horas negativas ou acima de 16h\": \"SELECT count(*) FROM prata_ponto WHERE horas <= 0 OR horas > 16\",\n    \"horas de folha negativas\": \"SELECT count(*) FROM prata_folha WHERE horas < 0\",\n    \"pessoa repetida no resultado\": \"SELECT count(*) - count(DISTINCT matricula) FROM ouro_conferencia\",\n    \"pessoa perdida entre prata e ouro\": \"SELECT (SELECT count(*) FROM prata_pessoas) - (SELECT count(*) FROM ouro_conferencia)\",\n}\n\n    falhas = {nome: n for nome, q in CHECAGENS.items() if (n := um(q))}\n    if falhas:\n        raise QualidadeError(f\"checagens reprovadas: {falhas}\")","    linhas = con.execute(\"\"\"SELECT matricula, nome, ponto, aprovado, pago, causa, impacto FROM ouro_conferencia\n                            WHERE causa IS NOT NULL ORDER BY abs(impacto) DESC, matricula\"\"\").fetchall()\n    saida.mkdir(parents=True, exist_ok=True)\n    with open(saida / \"divergencias.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n        w = csv.writer(f, lineterminator=\"\\n\")\n        w.writerow([\"matricula\", \"nome\", \"horas_ponto\", \"horas_aprovadas\", \"horas_pagas\", \"causa_provavel\", \"impacto_reais\"])\n        w.writerows(linhas)\n    (saida / \"relatorio.md\").write_text(relatorio(resumo, linhas), encoding=\"utf-8\")"]};
 const T={
 pt:{back:'← Portfólio',h1:'Três fontes que deveriam dizer a mesma coisa.',lead:'Um pipeline em Python e SQL cruza o relógio de ponto, a aprovação do gestor e a folha, aponta quem não fecha e sugere a causa.',code:'Ver o código no GitHub →',
-followH:'Siga uma pessoa pelo pipeline',followP:`${D.nome} trabalhou no feriado de 20 de novembro. Clique em cada etapa.`,
-steps:[['Fontes','três arquivos'],['Bronze','cópia fiel'],['Prata','limpa'],['Ouro','causa']],
-text:['Cada sistema escreve a matrícula e a data de um jeito.','Os dados entram como texto, sem correção. Se algo der errado, dá para voltar ao original.','Matrícula e tipos padronizados, batidas repetidas removidas e crachás sem cadastro separados.',`O ponto mostra ${D.ponto} h e a folha pagou ${D.pago} h. Há trabalho no feriado e nenhuma rubrica de feriado.`],
-cause:'Causa provável: feriado não pago',impact:'Impacto',resH:'O que saiu do exemplo',nums:['pessoas conferidas','com divergência','pagos a mais','pagos a menos'],
+pipeH:'O pipeline por dentro',pipeP:'Escolha uma situação e acompanhe os dados. Clique em qualquer etapa para abrir os detalhes.',run:'▶ Rodar de novo',
+cases:{normal:'Mês normal',semerro:'Mês sem erros',reenvio:'Relógio reenvia tudo',cracha:'Crachá desconhecido',impossivel:'Dado impossível'},
+note:{normal:'120 pessoas, com erros plantados de propósito.',semerro:'Ninguém deve ser apontado.',reenvio:'Todas as batidas chegam duas vezes. O resultado não pode mudar.',cracha:'200 batidas de um crachá sem cadastro. Elas não podem sumir nem contaminar o resultado.',impossivel:'Chega a aprovação de alguém que não existe na folha.'},
+sim:'As situações alteram só os arquivos de entrada; quem responde é o código do pipeline.',
+stages:[['Bronze','cópia fiel'],['Prata','limpa'],['Ouro','cruza e explica'],['Checagens','pode publicar?'],['Relatório','o que fazer']],
+st:{ok:'ok',falha:'parou aqui',manteve:'nada publicado',rodando:'rodando',espera:'aguardando'},
+bro:'Os três arquivos entram como texto, sem nenhuma correção.',rows:n=>`${n} linhas`,
+pra:'Tipos e matrículas ficam iguais, batidas repetidas contam uma vez e crachás sem cadastro vão para quarentena.',funnel:['Batidas recebidas','Duplicadas removidas','Em quarentena','Batidas válidas'],conv:'Formatos diferentes que viram um só',from:'Como chega',to:'Como fica',quar:'Quarentena (amostra)',
+our:'O resultado tem uma linha por pessoa. Cada círculo é uma; em âmbar, quem não fecha.',pick:'Passe o mouse ou toque em um círculo para ver quem é.',okp:'sem divergência',noerr:'Ninguém foi apontado.',byCause:'Divergências por causa',
+chk:'Se qualquer regra falhar, o pipeline para sem publicar número errado.',checks:['Pessoa da folha sem nenhum ponto','Aprovação de quem não está na folha','Batida negativa ou acima de 16 h','Horas de folha negativas','Pessoa repetida no resultado','Pessoa perdida no caminho'],
+rep:'O resultado é a lista do que diverge, ordenada pelo valor em jogo.',over:'Pago a mais',under:'Pago a menos',person:'Pessoa',cause:'Causa provável',impact:'Impacto',top:'Maiores valores',kept:'Nada foi publicado. O relatório anterior continua como estava.',show:'Ver o trecho de código',
+whoH:'Por que essa pessoa foi apontada?',whoP:'Escolha um tipo de erro. As regras são testadas na ordem, e a primeira que bate explica o caso.',
+week:'Seg Ter Qua Qui Sex Sáb Dom',legend:'Borda âmbar: feriado. Borda verde: sábado trabalhado. Tracejado: dia útil sem ponto. Vermelho: aprovado diferente do ponto.',appr:'apr.',
+tri:['Ponto','Aprovado','Pago'],pay:'Linhas da folha',item:'Rubrica',hours:'Horas',missing:'ausente',
+causes:{HORA_EXTRA_EM_DOBRO:'Hora extra em dobro',APROVACAO_SEM_PONTO:'Aprovação sem ponto',GESTOR_APROVOU_MENOS:'Gestor aprovou menos',PLANTAO_NAO_PAGO:'Plantão não pago',FERIADO_NAO_PAGO:'Feriado não pago',FALTA_NAO_DESCONTADA:'Falta não descontada',AJUSTE_MANUAL:'Ajuste manual'},
+more:'pago a mais',less:'pago a menos',fix:'sem valor a acertar, só o registro',
 testH:'Como sei que funciona',testP:'O projeto planta erros nos dados e guarda um gabarito que o pipeline não lê. Os testes exigem que ele aponte exatamente esses casos, em 30 meses sorteados, sem alarme falso em um mês limpo.',
 limits:['O teste cobre os erros que foram simulados, não tudo o que uma folha real pode fazer.','Valor-hora simples, sem adicionais ou impostos.'],foot:'Guilherme Augusto Justino · todos os dados são fictícios',loc:'pt-BR'},
 en:{back:'← Portfolio',h1:'Three sources that should agree.',lead:'A Python and SQL pipeline compares the time clock, the manager approval and payroll, flags who does not add up and suggests the cause.',code:'See the code on GitHub →',
-followH:'Follow one person through the pipeline',followP:`${D.nome} worked on the 20 November holiday. Click each step.`,
-steps:[['Sources','three files'],['Bronze','raw copy'],['Silver','cleaned'],['Gold','cause']],
-text:['Each system writes the employee ID and date its own way.','Data lands as text, with no fixes. If something goes wrong, the original is still there.','IDs and types standardised, repeated punches removed and unknown badges set aside.',`The clock shows ${D.ponto} h and payroll paid ${D.pago} h. There is holiday work and no holiday pay item.`],
-cause:'Likely cause: holiday not paid',impact:'Impact',resH:'What the sample produced',nums:['people checked','with mismatches','overpaid','underpaid'],
+pipeH:'Inside the pipeline',pipeP:'Pick a situation and follow the data. Click any step to open the details.',run:'▶ Run again',
+cases:{normal:'Normal month',semerro:'Month with no errors',reenvio:'Clock resends everything',cracha:'Unknown badge',impossivel:'Impossible data'},
+note:{normal:'120 people, with errors planted on purpose.',semerro:'Nobody should be flagged.',reenvio:'Every punch arrives twice. The result must not change.',cracha:'200 punches from an unregistered badge. They must not vanish or pollute the result.',impossivel:'An approval arrives for someone who is not on payroll.'},
+sim:'Situations change only the input files; the pipeline code does the responding.',
+stages:[['Bronze','raw copy'],['Silver','cleaned'],['Gold','compare and explain'],['Checks','safe to publish?'],['Report','what to do']],
+st:{ok:'ok',falha:'stopped here',manteve:'nothing published',rodando:'running',espera:'waiting'},
+bro:'The three files land as text, with no fixes.',rows:n=>`${n} rows`,
+pra:'Types and IDs are unified, repeated punches count once and unregistered badges go to quarantine.',funnel:['Punches received','Duplicates removed','Quarantined','Valid punches'],conv:'Different formats become one',from:'As received',to:'As stored',quar:'Quarantine (sample)',
+our:'The result has one row per person. Each circle is one; amber means it does not add up.',pick:'Hover or tap a circle to see who it is.',okp:'no mismatch',noerr:'Nobody was flagged.',byCause:'Mismatches by cause',
+chk:'If any rule fails, the pipeline stops without publishing a wrong number.',checks:['Person on payroll with no punches','Approval for someone not on payroll','Negative punch or above 16 h','Negative payroll hours','Person repeated in the result','Person lost along the way'],
+rep:'The output is the list of mismatches, ordered by money at stake.',over:'Overpaid',under:'Underpaid',person:'Person',cause:'Likely cause',impact:'Impact',top:'Largest amounts',kept:'Nothing was published. The previous report stays as it was.',show:'Show the code',
+whoH:'Why was this person flagged?',whoP:'Pick a type of error. Rules are tested in order, and the first match explains the case.',
+week:'Mon Tue Wed Thu Fri Sat Sun',legend:'Amber border: holiday. Green border: worked Saturday. Dashed: weekday with no punch. Red: approval differs from the clock.',appr:'appr.',
+tri:['Clock','Approved','Paid'],pay:'Payroll lines',item:'Pay item',hours:'Hours',missing:'missing',
+causes:{HORA_EXTRA_EM_DOBRO:'Overtime paid twice',APROVACAO_SEM_PONTO:'Approval with no punch',GESTOR_APROVOU_MENOS:'Manager approved less',PLANTAO_NAO_PAGO:'Saturday shift not paid',FERIADO_NAO_PAGO:'Holiday not paid',FALTA_NAO_DESCONTADA:'Absence not deducted',AJUSTE_MANUAL:'Manual adjustment'},
+more:'overpaid',less:'underpaid',fix:'no money to settle, only the record',
 testH:'How I know it works',testP:'The project plants errors in the data and keeps an answer key the pipeline never reads. Tests require it to flag exactly those cases, across 30 random months, with no false alarm on a clean month.',
 limits:['The test covers the simulated errors, not everything a real payroll can do.','Flat hourly rate, no premiums or taxes.'],foot:'Guilherme Augusto Justino · all data is fictitious',loc:'en-US'}};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let lang=new URLSearchParams(location.search).get('lang');
 if(!T[lang]){try{lang=localStorage.getItem('lang')}catch(e){}}
 if(!T[lang])lang=navigator.language.startsWith('pt')?'pt':'en';
-let step=0;
+let caso='normal', etapa=0, passo=5, pessoa=0, timer;
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const brl=v=>v.toLocaleString(T[lang].loc,{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const n=v=>v.toLocaleString(T[lang].loc);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const tr=a=>'<tr>'+a.map(x=>`<td>${x}</td>`).join('')+'</tr>';
+const th=a=>'<tr>'+a.map(x=>`<th>${x}</th>`).join('')+'</tr>';
+const barra=p=>`<span><i style="width:${p}%"></i></span>`;
+
+function painelEtapa(){
+  const l=T[lang], r=SIM.casos[caso];
+  let h=`<h3>${etapa+1}. ${l.stages[etapa][0]}</h3>`;
+  if(etapa===0){
+    h+=`<p>${l.bro}</p>`+r.arquivos.map(a=>`<small>${a.nome} · ${l.rows(n(a.linhas))}</small><pre>${esc(a.amostra.join('\n'))}</pre>`).join('');
+  }else if(etapa===1){
+    const b=r.batidas, v=[b.recebidas,b.duplicadas,b.quarentena,b.validas];
+    h+=`<p>${l.pra}</p><div class="funnel">`+v.map((x,i)=>`<div class="${i===1||i===2?'fora':''}"><span>${l.funnel[i]}</span>${barra(x/v[0]*100)}<span>${n(x)}</span></div>`).join('')+'</div>';
+    h+=`<small>${l.conv}</small><table>${th([l.from,l.to])}${[['MAT-1051','1051'],['001051','1051'],['20/11/2026','2026-11-20'],['8,00','8.0']].map(tr).join('')}</table>`;
+    h+=`<small>${l.quar}</small><table>${r.quarentena.map(x=>tr(x.map(esc))).join('')}</table>`;
+  }else if(etapa===2){
+    const div=r.pessoas.filter(x=>x[1]), por={}; div.forEach(x=>por[x[1]]=(por[x[1]]||0)+1); const mx=Math.max(1,...Object.values(por));
+    h+=`<p>${l.our}</p><div class="people">${r.pessoas.map(([nome,c],i)=>`<i class="${c?'x':''}" data-i="${i}"${c?' tabindex="0"':''} aria-label="${nome} · ${c?l.causes[c]:l.okp}"></i>`).join('')}</div><p id="pinfo" aria-live="polite">${l.pick}</p>`;
+    h+=div.length?`<small>${l.byCause} (${div.length})</small><div class="bars">${Object.entries(por).map(([c,q])=>`<div><span>${l.causes[c]}</span>${barra(q/mx*100)}<span>${q}</span></div>`).join('')}</div>`:`<p class="verdict">${l.noerr}</p>`;
+  }else if(etapa===3){
+    h+=`<p>${l.chk}</p><div class="checks">${r.checagens.map((q,i)=>`<div class="${q?'fail':''}"><b>${q?'✕':'✓'}</b>${l.checks[i]}<span>${q}</span></div>`).join('')}</div>`;
+  }else if(r.estados[4]==='manteve'){
+    h+=`<p class="bad">${l.kept}</p>`;
+  }else{
+    h+=`<p>${l.rep}</p><div class="files"><div class="mud"><span>${l.over}</span><b>${brl(r.mais)}</b></div><div class="mud"><span>${l.under}</span><b>${brl(r.menos)}</b></div></div>`
+      +(r.maiores.length?`<small>${l.top}</small><table>${th([l.person,l.cause,l.impact])}${r.maiores.map(([p,c,i])=>tr([p,l.causes[c],brl(i)])).join('')}</table>`:`<p class="verdict">${l.noerr}</p>`);
+  }
+  const aberto=$('#det details')?.open;
+  $('#det').innerHTML=h+`<details ${aberto?'open':''}><summary>${l.show}</summary><pre>${esc(SIM.codigo[etapa])}</pre></details>`;
+}
+function fluxo(){
+  const l=T[lang], r=SIM.casos[caso];
+  $('#flow').innerHTML=l.stages.map(([a,b],i)=>{const s=i<passo?r.estados[i]:i===passo?'rodando':'espera';
+    return `<button class="node ${s}" data-n="${i}" aria-pressed="${i===etapa}"><u>${{ok:'✓',falha:'✕',manteve:'↺',rodando:'●',espera:i+1}[s]}</u><b>${a}</b><span>${b}</span><em>${l.st[s]}</em></button>`}).join('');
+  $('#msg').textContent=passo>=5?r.mensagem:'…';
+}
+function etlDraw(){
+  const l=T[lang];
+  $('#cases').innerHTML=Object.entries(l.cases).map(([k,v])=>`<button data-c="${k}" aria-pressed="${k===caso}">${v}</button>`).join('');
+  $('#note').textContent=l.note[caso];
+  fluxo();painelEtapa();
+}
+function rodar(){
+  clearTimeout(timer);
+  const r=SIM.casos[caso], fim=r.estados.indexOf('falha'), final=fim<0?2:fim;
+  passo=quieto?5:0;etapa=quieto?final:0;etlDraw();
+  const avanca=()=>{
+    passo++; if(r.estados[passo-1]==='falha')passo=5;
+    etapa=passo<5?passo:final;fluxo();painelEtapa();
+    if(passo<5)timer=setTimeout(avanca,1100);
+  };
+  if(!quieto)timer=setTimeout(avanca,1100);
+}
+function quem(){
+  const l=T[lang], p=SIM.pessoas[pessoa];
+  $('#who').innerHTML=SIM.pessoas.map((x,i)=>`<button data-p="${i}" aria-pressed="${i===pessoa}">${l.causes[x.causa]}</button>`).join('');
+  // 1/11/2026 cai num domingo: seis casas vazias antes, semana comecando na segunda
+  let cal=l.week.split(' ').map(d=>`<span class="h">${d}</span>`).join('')+'<span class="h"></span>'.repeat(6);
+  cal+=p.dias.map(([pt,ap],i)=>{const d=i+1, sem=(6+i)%7, fer=SIM.feriados.includes(d), cls=[];
+    if(pt)cls.push('work'); if(sem===5&&pt)cls.push('extra'); if(fer)cls.push('hol'); if(pt!==ap)cls.push('dif'); if(!pt&&sem<5&&!fer)cls.push('miss');
+    return `<span class="${cls.join(' ')}">${d}<b>${pt?pt+' h':ap?'0 h':''}</b>${pt!==ap?`${l.appr} ${ap}`:''}</span>`}).join('');
+  const mx=Math.max(p.ponto,p.aprovado,p.pago), vistos=new Set();
+  const linhas=p.folha.map(([r,h])=>{const k=r+h, rep=vistos.has(k);vistos.add(k);return `<tr class="${rep?'dup':''}"><td>${r}</td><td>${n(h)} h</td></tr>`});
+  if(p.causa==='PLANTAO_NAO_PAGO'||p.causa==='FERIADO_NAO_PAGO')linhas.push(`<tr class="none"><td>${p.causa.split('_')[0]}</td><td>${l.missing}</td></tr>`);
+  const escada=SIM.regras.map((r,i)=>`<li class="${i===p.bate?'hit':i>p.bate?'skip':''}" style="animation-delay:${i*.1}s"><u>${i===p.bate?'✓':i<p.bate?'✕':'–'}</u><b>${l.causes[r.causa]}</b><code>${esc(r.sql)}</code></li>`).join('');
+  $('#person').innerHTML=`<h3>${p.nome} · ${p.matricula}</h3><div class="cols"><div><div class="cal">${cal}</div><p style="font-size:11.5px;margin-top:8px">${l.legend}</p></div>
+    <div><div class="tri">${[p.ponto,p.aprovado,p.pago].map((v,i)=>`<div class="${i===2?'paid':''}"><span>${l.tri[i]}</span>${barra(v/mx*100)}<span>${n(v)} h</span></div>`).join('')}</div>
+    <small>${l.pay}</small><table>${th([l.item,l.hours])}${linhas.join('')}</table></div></div>
+    <ol class="ladder">${escada}</ol><p class="verdict">${l.causes[p.causa]} · ${p.impacto?brl(Math.abs(p.impacto))+' '+(p.impacto>0?l.more:l.less):l.fix}</p>`;
+}
 function draw(){
-  const L=T[lang], brl=v=>v.toLocaleString(L.loc,{style:'currency',currency:'BRL',maximumFractionDigits:0});
+  const l=T[lang];
   document.documentElement.lang=lang==='pt'?'pt-BR':'en';
-  $$('[data-t]').forEach(e=>e.textContent=L[e.dataset.t]);
+  $$('[data-t]').forEach(e=>e.textContent=l[e.dataset.t]);
   $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   $('.back').href='../?lang='+lang+'#fechamento';
-  $('#steps').innerHTML=L.steps.map(([a,b],i)=>`<button data-i="${i}" aria-pressed="${i===step}"><b>${a}</b><span>${b}</span></button>`).join('');
-  $('#sText').textContent=L.text[step];
-  $('#sCode').textContent=[D.fontes,D.bronze,D.prata,D.ouro+`\n\n${L.cause}\n${L.impact}: ${brl(D.impacto)}`][step];
-  $('#nums').innerHTML=[D.pessoas,D.divergencias,brl(D.mais),brl(D.menos)].map((v,i)=>`<div><strong>${v}</strong><span>${L.nums[i]}</span></div>`).join('');
-  $('#limits').innerHTML=L.limits.map(x=>`<li>${x}</li>`).join('');
+  $('#limits').innerHTML=l.limits.map(x=>`<li>${x}</li>`).join('');
+  etlDraw();quem();
 }
-$('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b){step=+b.dataset.i;draw()}});
+$('#cases').addEventListener('click',e=>{const b=e.target.closest('button');if(b){caso=b.dataset.c;rodar()}});
+$('#run').addEventListener('click',rodar);
+$('#flow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;clearTimeout(timer);passo=5;etapa=+b.dataset.n;fluxo();painelEtapa()});
+const quemE=e=>{const d=e.target.closest('.people i');if(!d)return;$$('.people i.sel').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');$('#pinfo').textContent=d.getAttribute('aria-label')};
+['pointerover','click','focusin'].forEach(t=>$('#det').addEventListener(t,quemE));
+$('#who').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pessoa=+b.dataset.p;quem()}});
 $$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('lang',lang)}catch(e){}draw()}));
 draw();
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();rodar()}},{threshold:.3}).observe($('#flow'));
 </script>
 </body>
 </html>
